@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MCLB BARSTOW · TEEP · Year-at-a-Glance</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root {
+  --scarlet: #C8102E;
+  --scarlet-deep: #8B0000;
+  --gold: #FFD700;
+  --ink: #1a1a1a;
+  --ink-2: #2c2c2c;
+  --paper: #f5f3ef;
+  --line: #d6d2c7;
+  --soft: #ebe7dd;
+  --muted: #6b6b6b;
+  --today: #fff7c2;
+  --day-col-w: 100px;
+  --section-col-w: 160px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+header.banner {
+  background: linear-gradient(180deg, var(--scarlet) 0%, var(--scarlet-deep) 100%);
+  color: white; padding: 14px 28px; border-bottom: 4px solid var(--gold);
+  position: sticky; top: 0; z-index: 50;
+  display: flex; justify-content: space-between; align-items: center; gap: 18px;
+}
+header.banner h1 { margin: 0; font-size: 17px; letter-spacing: 0.08em;
+  font-weight: 800; text-transform: uppercase; }
+header.banner .sub { margin: 2px 0 0; font-size: 11px; opacity: 0.85; max-width: 900px; }
+header.banner a.switch {
+  color: white; background: rgba(0,0,0,0.25); padding: 6px 12px;
+  border-radius: 4px; text-decoration: none; font-size: 11px;
+  border: 1px solid rgba(255,255,255,0.3); white-space: nowrap;
+}
+header.banner a.switch:hover { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.toolbar {
+  display: flex; align-items: center; gap: 12px; padding: 10px 28px;
+  background: var(--ink); color: #ddd; border-bottom: 1px solid #000;
+  position: sticky; top: 65px; z-index: 49; flex-wrap: wrap;
+}
+.toolbar label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #999; }
+.toolbar input[type=text] {
+  background: #2a2a2a; color: #eee; border: 1px solid #444;
+  padding: 6px 10px; border-radius: 4px; font-size: 13px; min-width: 200px;
+}
+.toolbar .chip-group { display: flex; gap: 4px; flex-wrap: wrap; }
+.chip {
+  padding: 4px 10px; border-radius: 12px; background: #333; color: #ccc;
+  font-size: 11px; cursor: pointer; user-select: none; border: 1px solid #555;
+}
+.chip:hover { background: #444; }
+.chip.active { background: var(--scarlet); border-color: var(--gold); color: white; }
+.toolbar button {
+  background: #444; color: #eee; border: 1px solid #666; padding: 6px 12px;
+  border-radius: 4px; font-size: 12px; cursor: pointer;
+}
+.toolbar button:hover { background: #555; }
+.toolbar button.primary { background: var(--scarlet); border-color: var(--scarlet-deep); }
+.toolbar .pill {
+  background: #2a2a2a; border: 1px solid #555; color: #ddd; padding: 4px 10px;
+  border-radius: 12px; font-size: 11px;
+}
+.toolbar .pill strong { color: var(--gold); }
+.spacer { flex: 1; }
+.event-count { font-size: 12px; color: #999; }
+
+main { padding: 16px 28px 80px; }
+
+.scroll-wrap {
+  background: white; border: 1px solid var(--line); border-radius: 6px;
+  overflow: auto; max-height: calc(100vh - 180px);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.grid {
+  border-collapse: collapse; font-size: 11px; table-layout: fixed;
+  width: max-content; min-width: 100%;
+}
+.grid col.section-col { width: var(--section-col-w); }
+.grid col.day-col     { width: var(--day-col-w); }
+.grid th, .grid td {
+  border: 1px solid var(--line); padding: 0; text-align: center;
+  vertical-align: middle; height: 28px;
+  width: var(--day-col-w); max-width: var(--day-col-w);
+  overflow: hidden;
+}
+.grid th.section-cell, .grid td.section-cell {
+  width: var(--section-col-w); max-width: var(--section-col-w);
+  border-right: 2px solid var(--ink-2);
+  text-align: left; padding: 4px 8px; font-weight: 700;
+  background: var(--soft);
+  position: sticky; left: 0; z-index: 4;
+}
+.grid thead th {
+  background: var(--soft); font-weight: 700; color: var(--ink-2);
+  position: sticky; top: 0; z-index: 3;
+}
+.grid thead th.section-cell { z-index: 5; }
+.grid thead th.month-cell {
+  background: var(--ink); color: white;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  border-color: #000; padding: 3px 0;
+}
+.grid thead th.year-cell {
+  background: var(--scarlet-deep); color: white;
+  font-size: 10px; letter-spacing: 0.1em; font-weight: 800;
+}
+.grid thead .dow { font-size: 8px; color: var(--muted); font-weight: 500; }
+.grid thead .day-num { font-size: 10px; }
+.grid thead th.weekend { background: #ddd6c5; color: var(--muted); }
+.grid thead th.today, .grid td.today { background: var(--today) !important; }
+.grid tbody td.weekend { background: #f1ede1; }
+.grid tbody tr.group-divider td, .grid tbody tr.group-divider th {
+  background: var(--ink-2); color: white; height: 18px;
+  font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+.event-bar {
+  display: block; padding: 4px 6px; line-height: 1.2; font-size: 11px;
+  border-radius: 3px; margin: 2px 1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  cursor: pointer; font-weight: 600;
+}
+.event-bar:hover { z-index: 6; position: relative; box-shadow: 0 0 0 2px var(--gold); overflow: visible; }
+.ev-holiday    { background: #fde8ec; color: #8B0000; border: 1px solid #f4b8c2; }
+.ev-all-hands  { background: #c9ece6; color: #00564a; border: 1px solid #5dbfb0; }
+.ev-meeting    { background: #d4e6fb; color: #0d3d6b; border: 1px solid #6ba3df; }
+.ev-other      { background: #d5dde2; color: #2c3e4a; border: 1px solid #8aa3b4; }
+.ev-pme        { background: #ead4f5; color: #4a1768; border: 1px solid #b88dd0; }
+.ev-range      { background: #ffe0c2; color: #6b3a00; border: 1px solid #d99752; }
+.ev-training   { background: #d8f1da; color: #1b5e20; border: 1px solid #6cba73; }
+.ev-user { box-shadow: inset 0 0 0 1px var(--gold), 0 0 0 1px var(--scarlet-deep); }
+
+footer.foot { text-align: center; padding: 18px; font-size: 11px; color: var(--muted); }
+
+/* Drawer */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; z-index: 100; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: 0; height: 100vh; width: 380px;
+  background: white; box-shadow: -4px 0 16px rgba(0,0,0,0.2);
+  transform: translateX(100%); transition: transform 0.2s; z-index: 101;
+  display: flex; flex-direction: column; }
+.drawer.open { transform: translateX(0); }
+.drawer header { background: var(--scarlet); color: white; padding: 14px 18px;
+  display: flex; justify-content: space-between; align-items: center; }
+.drawer header h3 { margin: 0; font-size: 14px; letter-spacing: 0.05em; }
+.drawer header button { background: transparent; border: 1px solid white; color: white;
+  width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+.drawer .body { padding: 16px 18px; overflow-y: auto; flex: 1; font-size: 13px; }
+.drawer dl { margin: 0; }
+.drawer dt { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted); margin-top: 12px; }
+.drawer dd { margin: 4px 0 0; font-size: 14px; }
+
+/* Modals */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  display: none; z-index: 200; align-items: center; justify-content: center; }
+.modal-backdrop.open { display: flex; }
+.modal { background: white; border-radius: 8px; width: 420px; max-width: calc(100vw - 32px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3); overflow: hidden; }
+.modal.wide { width: 640px; }
+.modal header { background: var(--scarlet); color: white; padding: 14px 18px;
+  font-size: 14px; font-weight: 700; letter-spacing: 0.05em;
+  display: flex; justify-content: space-between; align-items: center; }
+.modal header button { background: transparent; border: 1px solid white; color: white;
+  width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 14px; }
+.modal .body { padding: 18px; }
+.modal .field { margin-bottom: 14px; }
+.modal .field-row { display: flex; gap: 10px; margin-bottom: 14px; }
+.modal .field-row > .field { flex: 1; margin-bottom: 0; }
+.modal .req { color: #C8102E; margin-left: 2px; }
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #1a1a1a; color: white; padding: 10px 18px; border-radius: 4px;
+  font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,0.25); z-index: 300;
+  opacity: 0; transition: opacity 0.18s; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+.modal label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+.modal input, .modal select, .modal textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 4px; font-size: 13px; font-family: inherit; }
+.modal textarea { min-height: 60px; resize: vertical; }
+.modal .actions { padding: 12px 18px; background: var(--soft); display: flex; gap: 8px;
+  justify-content: flex-end; }
+.modal .actions button { padding: 8px 16px; border-radius: 4px; cursor: pointer;
+  font-size: 13px; border: 1px solid var(--line); background: white; }
+.modal .actions button.primary { background: var(--scarlet); border-color: var(--scarlet-deep);
+  color: white; font-weight: 600; }
+.modal .actions button.danger { color: #8B0000; border-color: #d8b0b0; }
+.modal .meta { font-size: 11px; color: var(--muted); margin-bottom: 14px;
+  padding: 8px 10px; background: var(--soft); border-radius: 4px; }
+.modal textarea.exportbox { width: 100%; height: 280px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px;
+  padding: 10px; border: 1px solid var(--line); border-radius: 4px;
+  resize: vertical; white-space: pre; overflow: auto; background: #fafaf6; }
+.modal .scope-toggle { display: flex; gap: 16px; margin-bottom: 12px; font-size: 12px; }
+.modal .scope-toggle label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.modal .hint { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
+
+@media print {
+  @page { size: landscape; margin: 0.3in; }
+  html, body {
+    background: white !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  header.banner, .toolbar, .drawer, .drawer-backdrop, .modal-backdrop, footer.foot { display: none !important; }
+  main { padding: 0 !important; }
+  .scroll-wrap { max-height: none !important; overflow: visible !important; border: none; box-shadow: none; }
+  .grid { table-layout: fixed !important; width: 100% !important; min-width: 0 !important; font-size: 7px; }
+  .grid col.section-col, .grid col.day-col { width: auto !important; }
+  .grid th, .grid td { width: auto !important; max-width: none !important; height: auto !important; }
+  .grid th.section-cell, .grid td.section-cell { width: 11% !important; max-width: 11% !important; font-size: 8px; }
+  .event-bar { font-size: 6.5px !important; padding: 1px 2px !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="banner">
+  <div>
+    <h1>MCLB BARSTOW · TEEP · Year-at-a-Glance</h1>
+    <p class="sub">May 2026 – Apr 2029 · sections down the left, every day across the top. Multi-day events render as colored bars spanning their duration.</p>
+  </div>
+  <a href="teep.html" class="switch">↗ Switch to monthly stacked view</a>
+</header>
+
+<div class="toolbar">
+  <label>Section</label>
+  <div class="chip-group" id="section-chips"></div>
+  <label>Type</label>
+  <div class="chip-group" id="type-chips"></div>
+  <label>Search</label>
+  <input type="text" id="search" placeholder="Event…">
+  <button id="reset">Reset</button>
+  <button id="print-btn" title="Print the calendar">Print</button>
+  <label>Width</label>
+  <input type="range" id="width-slider" min="30" max="160" step="5"
+         style="vertical-align: middle; width: 110px;" title="Day cell width">
+  <span id="width-val" style="font-size:11px; color:#999; min-width: 42px; display:inline-block;">100px</span>
+  <span class="spacer"></span>
+  <span class="pill" id="user-count">Added <strong>0</strong></span>
+  <button id="export-btn">Export</button>
+  <button id="clear-btn">Clear</button>
+  <span class="event-count" id="event-count"></span>
+</div>
+
+<main>
+  <div class="scroll-wrap">
+    <table class="grid" id="grid"></table>
+  </div>
+</main>
+
+<footer class="foot">Calendar generated by <code>build_yearview.py</code> · range <code>May 2026 – Apr 2029</code> · re-run after editing <code>START_DATE</code> / <code>MONTH_COUNT</code>.</footer>
+
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer">
+  <header>
+    <h3 id="drawer-title">Event</h3>
+    <button id="drawer-close">×</button>
+  </header>
+  <div class="body" id="drawer-body"></div>
+</aside>
+
+<div class="modal-backdrop" id="export-backdrop">
+  <div class="modal wide">
+    <header>
+      <span>Export events</span>
+      <button id="export-close">×</button>
+    </header>
+    <div class="body">
+      <p class="hint">CSV — opens directly in Excel/Numbers/Sheets. Copy or download.</p>
+      <div class="scope-toggle">
+        <label><input type="radio" name="exp-scope" value="all" checked> All events</label>
+        <label><input type="radio" name="exp-scope" value="mine"> My added events only</label>
+      </div>
+      <textarea id="export-text" class="exportbox" readonly></textarea>
+    </div>
+    <div class="actions">
+      <button id="export-copy" class="primary">Copy to clipboard</button>
+      <button id="export-download">Download .csv</button>
+      <span style="flex:1"></span>
+      <button id="export-close-2">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <header>
+      <span id="modal-title">Add event</span>
+      <button id="modal-close">×</button>
+    </header>
+    <div class="body">
+      <div class="meta" id="modal-meta"></div>
+      <div class="field">
+        <label for="m-name">Event name<span class="req">*</span></label>
+        <input type="text" id="m-name" placeholder="e.g. Range Week" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="m-type">Type</label>
+        <select id="m-type">
+          <option>All Hands</option>
+          <option>Meeting</option>
+          <option>Other</option>
+          <option>PME</option>
+          <option>Range</option>
+          <option>Training</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="m-start">Start date</label>
+          <input type="date" id="m-start">
+        </div>
+        <div class="field">
+          <label for="m-start-time">Start time</label>
+          <select id="m-start-time"></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="m-end">End date</label>
+          <input type="date" id="m-end">
+        </div>
+        <div class="field">
+          <label for="m-end-time">End time</label>
+          <select id="m-end-time"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="m-notes">Notes</label>
+        <textarea id="m-notes" placeholder="Optional details"></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="m-delete" class="danger" style="display:none">Delete</button>
+      <span style="flex:1"></span>
+      <button id="m-cancel">Cancel</button>
+      <button id="m-save" class="primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="data" type="application/json">{"title": "MCLB BARSTOW · TEEP · Year-at-a-Glance", "subtitle": "May 2026 – Apr 2029 · sections down the left, every day across the top. Multi-day events render as colored bars spanning their duration.", "range_label": "May 2026 – Apr 2029", "days": [{"iso": "2026-05-01", "day": 1, "dow": "Fri", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-02", "day": 2, "dow": "Sat", "month": 5, "year": 2026, "is_weekend": true}, {"iso": "2026-05-03", "day": 3, "dow": "Sun", "month": 5, "year": 2026, "is_weekend": true}, {"iso": "2026-05-04", "day": 4, "dow": "Mon", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-05", "day": 5, "dow": "Tue", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-06", "day": 6, "dow": "Wed", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-07", "day": 7, "dow": "Thu", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-08", "day": 8, "dow": "Fri", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-09", "day": 9, "dow": "Sat", "month": 5, "year": 2026, "is_weekend": true}, {"iso": "2026-05-10", "day": 10, "dow": "Sun", "month": 5, "year": 2026, "is_weekend": true}, {"iso": "2026-05-11", "day": 11, "dow": "Mon", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-12", "day": 12, "dow": "Tue", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-13", "day": 13, "dow": "Wed", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-14", "day": 14, "dow": "Thu", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-15", "day": 15, "dow": "Fri", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-16", "day": 16, "dow": "Sat", "month": 5, "year": 2026, "is_weekend": true}, {"iso": "2026-05-17", "day": 17, "dow": "Sun", "month": 5, "year": 2026, "is_weekend": true}, {"iso": "2026-05-18", "day": 18, "dow": "Mon", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-19", "day": 19, "dow": "Tue", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-20", "day": 20, "dow": "Wed", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-21", "day": 21, "dow": "Thu", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-22", "day": 22, "dow": "Fri", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-23", "day": 23, "dow": "Sat", "month": 5, "year": 2026, "is_weekend": true}, {"iso": "2026-05-24", "day": 24, "dow": "Sun", "month": 5, "year": 2026, "is_weekend": true}, {"iso": "2026-05-25", "day": 25, "dow": "Mon", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-26", "day": 26, "dow": "Tue", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-27", "day": 27, "dow": "Wed", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-28", "day": 28, "dow": "Thu", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-29", "day": 29, "dow": "Fri", "month": 5, "year": 2026, "is_weekend": false}, {"iso": "2026-05-30", "day": 30, "dow": "Sat", "month": 5, "year": 2026, "is_weekend": true}, {"iso": "2026-05-31", "day": 31, "dow": "Sun", "month": 5, "year": 2026, "is_weekend": true}, {"iso": "2026-06-01", "day": 1, "dow": "Mon", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-02", "day": 2, "dow": "Tue", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-03", "day": 3, "dow": "Wed", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-04", "day": 4, "dow": "Thu", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-05", "day": 5, "dow": "Fri", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-06", "day": 6, "dow": "Sat", "month": 6, "year": 2026, "is_weekend": true}, {"iso": "2026-06-07", "day": 7, "dow": "Sun", "month": 6, "year": 2026, "is_weekend": true}, {"iso": "2026-06-08", "day": 8, "dow": "Mon", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-09", "day": 9, "dow": "Tue", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-10", "day": 10, "dow": "Wed", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-11", "day": 11, "dow": "Thu", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-12", "day": 12, "dow": "Fri", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-13", "day": 13, "dow": "Sat", "month": 6, "year": 2026, "is_weekend": true}, {"iso": "2026-06-14", "day": 14, "dow": "Sun", "month": 6, "year": 2026, "is_weekend": true}, {"iso": "2026-06-15", "day": 15, "dow": "Mon", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-16", "day": 16, "dow": "Tue", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-17", "day": 17, "dow": "Wed", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-18", "day": 18, "dow": "Thu", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-19", "day": 19, "dow": "Fri", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-20", "day": 20, "dow": "Sat", "month": 6, "year": 2026, "is_weekend": true}, {"iso": "2026-06-21", "day": 21, "dow": "Sun", "month": 6, "year": 2026, "is_weekend": true}, {"iso": "2026-06-22", "day": 22, "dow": "Mon", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-23", "day": 23, "dow": "Tue", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-24", "day": 24, "dow": "Wed", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-25", "day": 25, "dow": "Thu", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-26", "day": 26, "dow": "Fri", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-27", "day": 27, "dow": "Sat", "month": 6, "year": 2026, "is_weekend": true}, {"iso": "2026-06-28", "day": 28, "dow": "Sun", "month": 6, "year": 2026, "is_weekend": true}, {"iso": "2026-06-29", "day": 29, "dow": "Mon", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-06-30", "day": 30, "dow": "Tue", "month": 6, "year": 2026, "is_weekend": false}, {"iso": "2026-07-01", "day": 1, "dow": "Wed", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-02", "day": 2, "dow": "Thu", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-03", "day": 3, "dow": "Fri", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-04", "day": 4, "dow": "Sat", "month": 7, "year": 2026, "is_weekend": true}, {"iso": "2026-07-05", "day": 5, "dow": "Sun", "month": 7, "year": 2026, "is_weekend": true}, {"iso": "2026-07-06", "day": 6, "dow": "Mon", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-07", "day": 7, "dow": "Tue", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-08", "day": 8, "dow": "Wed", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-09", "day": 9, "dow": "Thu", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-10", "day": 10, "dow": "Fri", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-11", "day": 11, "dow": "Sat", "month": 7, "year": 2026, "is_weekend": true}, {"iso": "2026-07-12", "day": 12, "dow": "Sun", "month": 7, "year": 2026, "is_weekend": true}, {"iso": "2026-07-13", "day": 13, "dow": "Mon", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-14", "day": 14, "dow": "Tue", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-15", "day": 15, "dow": "Wed", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-16", "day": 16, "dow": "Thu", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-17", "day": 17, "dow": "Fri", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-18", "day": 18, "dow": "Sat", "month": 7, "year": 2026, "is_weekend": true}, {"iso": "2026-07-19", "day": 19, "dow": "Sun", "month": 7, "year": 2026, "is_weekend": true}, {"iso": "2026-07-20", "day": 20, "dow": "Mon", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-21", "day": 21, "dow": "Tue", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-22", "day": 22, "dow": "Wed", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-23", "day": 23, "dow": "Thu", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-24", "day": 24, "dow": "Fri", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-25", "day": 25, "dow": "Sat", "month": 7, "year": 2026, "is_weekend": true}, {"iso": "2026-07-26", "day": 26, "dow": "Sun", "month": 7, "year": 2026, "is_weekend": true}, {"iso": "2026-07-27", "day": 27, "dow": "Mon", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-28", "day": 28, "dow": "Tue", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-29", "day": 29, "dow": "Wed", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-30", "day": 30, "dow": "Thu", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-07-31", "day": 31, "dow": "Fri", "month": 7, "year": 2026, "is_weekend": false}, {"iso": "2026-08-01", "day": 1, "dow": "Sat", "month": 8, "year": 2026, "is_weekend": true}, {"iso": "2026-08-02", "day": 2, "dow": "Sun", "month": 8, "year": 2026, "is_weekend": true}, {"iso": "2026-08-03", "day": 3, "dow": "Mon", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-04", "day": 4, "dow": "Tue", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-05", "day": 5, "dow": "Wed", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-06", "day": 6, "dow": "Thu", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-07", "day": 7, "dow": "Fri", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-08", "day": 8, "dow": "Sat", "month": 8, "year": 2026, "is_weekend": true}, {"iso": "2026-08-09", "day": 9, "dow": "Sun", "month": 8, "year": 2026, "is_weekend": true}, {"iso": "2026-08-10", "day": 10, "dow": "Mon", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-11", "day": 11, "dow": "Tue", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-12", "day": 12, "dow": "Wed", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-13", "day": 13, "dow": "Thu", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-14", "day": 14, "dow": "Fri", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-15", "day": 15, "dow": "Sat", "month": 8, "year": 2026, "is_weekend": true}, {"iso": "2026-08-16", "day": 16, "dow": "Sun", "month": 8, "year": 2026, "is_weekend": true}, {"iso": "2026-08-17", "day": 17, "dow": "Mon", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-18", "day": 18, "dow": "Tue", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-19", "day": 19, "dow": "Wed", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-20", "day": 20, "dow": "Thu", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-21", "day": 21, "dow": "Fri", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-22", "day": 22, "dow": "Sat", "month": 8, "year": 2026, "is_weekend": true}, {"iso": "2026-08-23", "day": 23, "dow": "Sun", "month": 8, "year": 2026, "is_weekend": true}, {"iso": "2026-08-24", "day": 24, "dow": "Mon", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-25", "day": 25, "dow": "Tue", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-26", "day": 26, "dow": "Wed", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-27", "day": 27, "dow": "Thu", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-28", "day": 28, "dow": "Fri", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-08-29", "day": 29, "dow": "Sat", "month": 8, "year": 2026, "is_weekend": true}, {"iso": "2026-08-30", "day": 30, "dow": "Sun", "month": 8, "year": 2026, "is_weekend": true}, {"iso": "2026-08-31", "day": 31, "dow": "Mon", "month": 8, "year": 2026, "is_weekend": false}, {"iso": "2026-09-01", "day": 1, "dow": "Tue", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-02", "day": 2, "dow": "Wed", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-03", "day": 3, "dow": "Thu", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-04", "day": 4, "dow": "Fri", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-05", "day": 5, "dow": "Sat", "month": 9, "year": 2026, "is_weekend": true}, {"iso": "2026-09-06", "day": 6, "dow": "Sun", "month": 9, "year": 2026, "is_weekend": true}, {"iso": "2026-09-07", "day": 7, "dow": "Mon", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-08", "day": 8, "dow": "Tue", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-09", "day": 9, "dow": "Wed", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-10", "day": 10, "dow": "Thu", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-11", "day": 11, "dow": "Fri", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-12", "day": 12, "dow": "Sat", "month": 9, "year": 2026, "is_weekend": true}, {"iso": "2026-09-13", "day": 13, "dow": "Sun", "month": 9, "year": 2026, "is_weekend": true}, {"iso": "2026-09-14", "day": 14, "dow": "Mon", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-15", "day": 15, "dow": "Tue", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-16", "day": 16, "dow": "Wed", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-17", "day": 17, "dow": "Thu", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-18", "day": 18, "dow": "Fri", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-19", "day": 19, "dow": "Sat", "month": 9, "year": 2026, "is_weekend": true}, {"iso": "2026-09-20", "day": 20, "dow": "Sun", "month": 9, "year": 2026, "is_weekend": true}, {"iso": "2026-09-21", "day": 21, "dow": "Mon", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-22", "day": 22, "dow": "Tue", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-23", "day": 23, "dow": "Wed", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-24", "day": 24, "dow": "Thu", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-25", "day": 25, "dow": "Fri", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-26", "day": 26, "dow": "Sat", "month": 9, "year": 2026, "is_weekend": true}, {"iso": "2026-09-27", "day": 27, "dow": "Sun", "month": 9, "year": 2026, "is_weekend": true}, {"iso": "2026-09-28", "day": 28, "dow": "Mon", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-29", "day": 29, "dow": "Tue", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-09-30", "day": 30, "dow": "Wed", "month": 9, "year": 2026, "is_weekend": false}, {"iso": "2026-10-01", "day": 1, "dow": "Thu", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-02", "day": 2, "dow": "Fri", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-03", "day": 3, "dow": "Sat", "month": 10, "year": 2026, "is_weekend": true}, {"iso": "2026-10-04", "day": 4, "dow": "Sun", "month": 10, "year": 2026, "is_weekend": true}, {"iso": "2026-10-05", "day": 5, "dow": "Mon", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-06", "day": 6, "dow": "Tue", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-07", "day": 7, "dow": "Wed", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-08", "day": 8, "dow": "Thu", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-09", "day": 9, "dow": "Fri", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-10", "day": 10, "dow": "Sat", "month": 10, "year": 2026, "is_weekend": true}, {"iso": "2026-10-11", "day": 11, "dow": "Sun", "month": 10, "year": 2026, "is_weekend": true}, {"iso": "2026-10-12", "day": 12, "dow": "Mon", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-13", "day": 13, "dow": "Tue", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-14", "day": 14, "dow": "Wed", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-15", "day": 15, "dow": "Thu", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-16", "day": 16, "dow": "Fri", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-17", "day": 17, "dow": "Sat", "month": 10, "year": 2026, "is_weekend": true}, {"iso": "2026-10-18", "day": 18, "dow": "Sun", "month": 10, "year": 2026, "is_weekend": true}, {"iso": "2026-10-19", "day": 19, "dow": "Mon", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-20", "day": 20, "dow": "Tue", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-21", "day": 21, "dow": "Wed", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-22", "day": 22, "dow": "Thu", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-23", "day": 23, "dow": "Fri", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-24", "day": 24, "dow": "Sat", "month": 10, "year": 2026, "is_weekend": true}, {"iso": "2026-10-25", "day": 25, "dow": "Sun", "month": 10, "year": 2026, "is_weekend": true}, {"iso": "2026-10-26", "day": 26, "dow": "Mon", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-27", "day": 27, "dow": "Tue", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-28", "day": 28, "dow": "Wed", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-29", "day": 29, "dow": "Thu", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-30", "day": 30, "dow": "Fri", "month": 10, "year": 2026, "is_weekend": false}, {"iso": "2026-10-31", "day": 31, "dow": "Sat", "month": 10, "year": 2026, "is_weekend": true}, {"iso": "2026-11-01", "day": 1, "dow": "Sun", "month": 11, "year": 2026, "is_weekend": true}, {"iso": "2026-11-02", "day": 2, "dow": "Mon", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-03", "day": 3, "dow": "Tue", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-04", "day": 4, "dow": "Wed", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-05", "day": 5, "dow": "Thu", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-06", "day": 6, "dow": "Fri", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-07", "day": 7, "dow": "Sat", "month": 11, "year": 2026, "is_weekend": true}, {"iso": "2026-11-08", "day": 8, "dow": "Sun", "month": 11, "year": 2026, "is_weekend": true}, {"iso": "2026-11-09", "day": 9, "dow": "Mon", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-10", "day": 10, "dow": "Tue", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-11", "day": 11, "dow": "Wed", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-12", "day": 12, "dow": "Thu", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-13", "day": 13, "dow": "Fri", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-14", "day": 14, "dow": "Sat", "month": 11, "year": 2026, "is_weekend": true}, {"iso": "2026-11-15", "day": 15, "dow": "Sun", "month": 11, "year": 2026, "is_weekend": true}, {"iso": "2026-11-16", "day": 16, "dow": "Mon", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-17", "day": 17, "dow": "Tue", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-18", "day": 18, "dow": "Wed", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-19", "day": 19, "dow": "Thu", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-20", "day": 20, "dow": "Fri", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-21", "day": 21, "dow": "Sat", "month": 11, "year": 2026, "is_weekend": true}, {"iso": "2026-11-22", "day": 22, "dow": "Sun", "month": 11, "year": 2026, "is_weekend": true}, {"iso": "2026-11-23", "day": 23, "dow": "Mon", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-24", "day": 24, "dow": "Tue", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-25", "day": 25, "dow": "Wed", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-26", "day": 26, "dow": "Thu", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-27", "day": 27, "dow": "Fri", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-11-28", "day": 28, "dow": "Sat", "month": 11, "year": 2026, "is_weekend": true}, {"iso": "2026-11-29", "day": 29, "dow": "Sun", "month": 11, "year": 2026, "is_weekend": true}, {"iso": "2026-11-30", "day": 30, "dow": "Mon", "month": 11, "year": 2026, "is_weekend": false}, {"iso": "2026-12-01", "day": 1, "dow": "Tue", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-02", "day": 2, "dow": "Wed", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-03", "day": 3, "dow": "Thu", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-04", "day": 4, "dow": "Fri", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-05", "day": 5, "dow": "Sat", "month": 12, "year": 2026, "is_weekend": true}, {"iso": "2026-12-06", "day": 6, "dow": "Sun", "month": 12, "year": 2026, "is_weekend": true}, {"iso": "2026-12-07", "day": 7, "dow": "Mon", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-08", "day": 8, "dow": "Tue", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-09", "day": 9, "dow": "Wed", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-10", "day": 10, "dow": "Thu", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-11", "day": 11, "dow": "Fri", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-12", "day": 12, "dow": "Sat", "month": 12, "year": 2026, "is_weekend": true}, {"iso": "2026-12-13", "day": 13, "dow": "Sun", "month": 12, "year": 2026, "is_weekend": true}, {"iso": "2026-12-14", "day": 14, "dow": "Mon", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-15", "day": 15, "dow": "Tue", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-16", "day": 16, "dow": "Wed", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-17", "day": 17, "dow": "Thu", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-18", "day": 18, "dow": "Fri", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-19", "day": 19, "dow": "Sat", "month": 12, "year": 2026, "is_weekend": true}, {"iso": "2026-12-20", "day": 20, "dow": "Sun", "month": 12, "year": 2026, "is_weekend": true}, {"iso": "2026-12-21", "day": 21, "dow": "Mon", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-22", "day": 22, "dow": "Tue", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-23", "day": 23, "dow": "Wed", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-24", "day": 24, "dow": "Thu", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-25", "day": 25, "dow": "Fri", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-26", "day": 26, "dow": "Sat", "month": 12, "year": 2026, "is_weekend": true}, {"iso": "2026-12-27", "day": 27, "dow": "Sun", "month": 12, "year": 2026, "is_weekend": true}, {"iso": "2026-12-28", "day": 28, "dow": "Mon", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-29", "day": 29, "dow": "Tue", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-30", "day": 30, "dow": "Wed", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2026-12-31", "day": 31, "dow": "Thu", "month": 12, "year": 2026, "is_weekend": false}, {"iso": "2027-01-01", "day": 1, "dow": "Fri", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-02", "day": 2, "dow": "Sat", "month": 1, "year": 2027, "is_weekend": true}, {"iso": "2027-01-03", "day": 3, "dow": "Sun", "month": 1, "year": 2027, "is_weekend": true}, {"iso": "2027-01-04", "day": 4, "dow": "Mon", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-05", "day": 5, "dow": "Tue", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-06", "day": 6, "dow": "Wed", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-07", "day": 7, "dow": "Thu", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-08", "day": 8, "dow": "Fri", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-09", "day": 9, "dow": "Sat", "month": 1, "year": 2027, "is_weekend": true}, {"iso": "2027-01-10", "day": 10, "dow": "Sun", "month": 1, "year": 2027, "is_weekend": true}, {"iso": "2027-01-11", "day": 11, "dow": "Mon", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-12", "day": 12, "dow": "Tue", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-13", "day": 13, "dow": "Wed", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-14", "day": 14, "dow": "Thu", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-15", "day": 15, "dow": "Fri", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-16", "day": 16, "dow": "Sat", "month": 1, "year": 2027, "is_weekend": true}, {"iso": "2027-01-17", "day": 17, "dow": "Sun", "month": 1, "year": 2027, "is_weekend": true}, {"iso": "2027-01-18", "day": 18, "dow": "Mon", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-19", "day": 19, "dow": "Tue", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-20", "day": 20, "dow": "Wed", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-21", "day": 21, "dow": "Thu", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-22", "day": 22, "dow": "Fri", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-23", "day": 23, "dow": "Sat", "month": 1, "year": 2027, "is_weekend": true}, {"iso": "2027-01-24", "day": 24, "dow": "Sun", "month": 1, "year": 2027, "is_weekend": true}, {"iso": "2027-01-25", "day": 25, "dow": "Mon", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-26", "day": 26, "dow": "Tue", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-27", "day": 27, "dow": "Wed", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-28", "day": 28, "dow": "Thu", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-29", "day": 29, "dow": "Fri", "month": 1, "year": 2027, "is_weekend": false}, {"iso": "2027-01-30", "day": 30, "dow": "Sat", "month": 1, "year": 2027, "is_weekend": true}, {"iso": "2027-01-31", "day": 31, "dow": "Sun", "month": 1, "year": 2027, "is_weekend": true}, {"iso": "2027-02-01", "day": 1, "dow": "Mon", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-02", "day": 2, "dow": "Tue", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-03", "day": 3, "dow": "Wed", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-04", "day": 4, "dow": "Thu", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-05", "day": 5, "dow": "Fri", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-06", "day": 6, "dow": "Sat", "month": 2, "year": 2027, "is_weekend": true}, {"iso": "2027-02-07", "day": 7, "dow": "Sun", "month": 2, "year": 2027, "is_weekend": true}, {"iso": "2027-02-08", "day": 8, "dow": "Mon", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-09", "day": 9, "dow": "Tue", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-10", "day": 10, "dow": "Wed", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-11", "day": 11, "dow": "Thu", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-12", "day": 12, "dow": "Fri", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-13", "day": 13, "dow": "Sat", "month": 2, "year": 2027, "is_weekend": true}, {"iso": "2027-02-14", "day": 14, "dow": "Sun", "month": 2, "year": 2027, "is_weekend": true}, {"iso": "2027-02-15", "day": 15, "dow": "Mon", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-16", "day": 16, "dow": "Tue", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-17", "day": 17, "dow": "Wed", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-18", "day": 18, "dow": "Thu", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-19", "day": 19, "dow": "Fri", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-20", "day": 20, "dow": "Sat", "month": 2, "year": 2027, "is_weekend": true}, {"iso": "2027-02-21", "day": 21, "dow": "Sun", "month": 2, "year": 2027, "is_weekend": true}, {"iso": "2027-02-22", "day": 22, "dow": "Mon", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-23", "day": 23, "dow": "Tue", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-24", "day": 24, "dow": "Wed", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-25", "day": 25, "dow": "Thu", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-26", "day": 26, "dow": "Fri", "month": 2, "year": 2027, "is_weekend": false}, {"iso": "2027-02-27", "day": 27, "dow": "Sat", "month": 2, "year": 2027, "is_weekend": true}, {"iso": "2027-02-28", "day": 28, "dow": "Sun", "month": 2, "year": 2027, "is_weekend": true}, {"iso": "2027-03-01", "day": 1, "dow": "Mon", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-02", "day": 2, "dow": "Tue", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-03", "day": 3, "dow": "Wed", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-04", "day": 4, "dow": "Thu", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-05", "day": 5, "dow": "Fri", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-06", "day": 6, "dow": "Sat", "month": 3, "year": 2027, "is_weekend": true}, {"iso": "2027-03-07", "day": 7, "dow": "Sun", "month": 3, "year": 2027, "is_weekend": true}, {"iso": "2027-03-08", "day": 8, "dow": "Mon", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-09", "day": 9, "dow": "Tue", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-10", "day": 10, "dow": "Wed", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-11", "day": 11, "dow": "Thu", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-12", "day": 12, "dow": "Fri", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-13", "day": 13, "dow": "Sat", "month": 3, "year": 2027, "is_weekend": true}, {"iso": "2027-03-14", "day": 14, "dow": "Sun", "month": 3, "year": 2027, "is_weekend": true}, {"iso": "2027-03-15", "day": 15, "dow": "Mon", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-16", "day": 16, "dow": "Tue", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-17", "day": 17, "dow": "Wed", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-18", "day": 18, "dow": "Thu", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-19", "day": 19, "dow": "Fri", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-20", "day": 20, "dow": "Sat", "month": 3, "year": 2027, "is_weekend": true}, {"iso": "2027-03-21", "day": 21, "dow": "Sun", "month": 3, "year": 2027, "is_weekend": true}, {"iso": "2027-03-22", "day": 22, "dow": "Mon", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-23", "day": 23, "dow": "Tue", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-24", "day": 24, "dow": "Wed", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-25", "day": 25, "dow": "Thu", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-26", "day": 26, "dow": "Fri", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-27", "day": 27, "dow": "Sat", "month": 3, "year": 2027, "is_weekend": true}, {"iso": "2027-03-28", "day": 28, "dow": "Sun", "month": 3, "year": 2027, "is_weekend": true}, {"iso": "2027-03-29", "day": 29, "dow": "Mon", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-30", "day": 30, "dow": "Tue", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-03-31", "day": 31, "dow": "Wed", "month": 3, "year": 2027, "is_weekend": false}, {"iso": "2027-04-01", "day": 1, "dow": "Thu", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-02", "day": 2, "dow": "Fri", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-03", "day": 3, "dow": "Sat", "month": 4, "year": 2027, "is_weekend": true}, {"iso": "2027-04-04", "day": 4, "dow": "Sun", "month": 4, "year": 2027, "is_weekend": true}, {"iso": "2027-04-05", "day": 5, "dow": "Mon", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-06", "day": 6, "dow": "Tue", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-07", "day": 7, "dow": "Wed", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-08", "day": 8, "dow": "Thu", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-09", "day": 9, "dow": "Fri", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-10", "day": 10, "dow": "Sat", "month": 4, "year": 2027, "is_weekend": true}, {"iso": "2027-04-11", "day": 11, "dow": "Sun", "month": 4, "year": 2027, "is_weekend": true}, {"iso": "2027-04-12", "day": 12, "dow": "Mon", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-13", "day": 13, "dow": "Tue", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-14", "day": 14, "dow": "Wed", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-15", "day": 15, "dow": "Thu", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-16", "day": 16, "dow": "Fri", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-17", "day": 17, "dow": "Sat", "month": 4, "year": 2027, "is_weekend": true}, {"iso": "2027-04-18", "day": 18, "dow": "Sun", "month": 4, "year": 2027, "is_weekend": true}, {"iso": "2027-04-19", "day": 19, "dow": "Mon", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-20", "day": 20, "dow": "Tue", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-21", "day": 21, "dow": "Wed", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-22", "day": 22, "dow": "Thu", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-23", "day": 23, "dow": "Fri", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-24", "day": 24, "dow": "Sat", "month": 4, "year": 2027, "is_weekend": true}, {"iso": "2027-04-25", "day": 25, "dow": "Sun", "month": 4, "year": 2027, "is_weekend": true}, {"iso": "2027-04-26", "day": 26, "dow": "Mon", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-27", "day": 27, "dow": "Tue", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-28", "day": 28, "dow": "Wed", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-29", "day": 29, "dow": "Thu", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-04-30", "day": 30, "dow": "Fri", "month": 4, "year": 2027, "is_weekend": false}, {"iso": "2027-05-01", "day": 1, "dow": "Sat", "month": 5, "year": 2027, "is_weekend": true}, {"iso": "2027-05-02", "day": 2, "dow": "Sun", "month": 5, "year": 2027, "is_weekend": true}, {"iso": "2027-05-03", "day": 3, "dow": "Mon", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-04", "day": 4, "dow": "Tue", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-05", "day": 5, "dow": "Wed", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-06", "day": 6, "dow": "Thu", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-07", "day": 7, "dow": "Fri", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-08", "day": 8, "dow": "Sat", "month": 5, "year": 2027, "is_weekend": true}, {"iso": "2027-05-09", "day": 9, "dow": "Sun", "month": 5, "year": 2027, "is_weekend": true}, {"iso": "2027-05-10", "day": 10, "dow": "Mon", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-11", "day": 11, "dow": "Tue", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-12", "day": 12, "dow": "Wed", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-13", "day": 13, "dow": "Thu", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-14", "day": 14, "dow": "Fri", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-15", "day": 15, "dow": "Sat", "month": 5, "year": 2027, "is_weekend": true}, {"iso": "2027-05-16", "day": 16, "dow": "Sun", "month": 5, "year": 2027, "is_weekend": true}, {"iso": "2027-05-17", "day": 17, "dow": "Mon", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-18", "day": 18, "dow": "Tue", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-19", "day": 19, "dow": "Wed", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-20", "day": 20, "dow": "Thu", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-21", "day": 21, "dow": "Fri", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-22", "day": 22, "dow": "Sat", "month": 5, "year": 2027, "is_weekend": true}, {"iso": "2027-05-23", "day": 23, "dow": "Sun", "month": 5, "year": 2027, "is_weekend": true}, {"iso": "2027-05-24", "day": 24, "dow": "Mon", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-25", "day": 25, "dow": "Tue", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-26", "day": 26, "dow": "Wed", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-27", "day": 27, "dow": "Thu", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-28", "day": 28, "dow": "Fri", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-05-29", "day": 29, "dow": "Sat", "month": 5, "year": 2027, "is_weekend": true}, {"iso": "2027-05-30", "day": 30, "dow": "Sun", "month": 5, "year": 2027, "is_weekend": true}, {"iso": "2027-05-31", "day": 31, "dow": "Mon", "month": 5, "year": 2027, "is_weekend": false}, {"iso": "2027-06-01", "day": 1, "dow": "Tue", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-02", "day": 2, "dow": "Wed", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-03", "day": 3, "dow": "Thu", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-04", "day": 4, "dow": "Fri", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-05", "day": 5, "dow": "Sat", "month": 6, "year": 2027, "is_weekend": true}, {"iso": "2027-06-06", "day": 6, "dow": "Sun", "month": 6, "year": 2027, "is_weekend": true}, {"iso": "2027-06-07", "day": 7, "dow": "Mon", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-08", "day": 8, "dow": "Tue", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-09", "day": 9, "dow": "Wed", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-10", "day": 10, "dow": "Thu", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-11", "day": 11, "dow": "Fri", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-12", "day": 12, "dow": "Sat", "month": 6, "year": 2027, "is_weekend": true}, {"iso": "2027-06-13", "day": 13, "dow": "Sun", "month": 6, "year": 2027, "is_weekend": true}, {"iso": "2027-06-14", "day": 14, "dow": "Mon", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-15", "day": 15, "dow": "Tue", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-16", "day": 16, "dow": "Wed", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-17", "day": 17, "dow": "Thu", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-18", "day": 18, "dow": "Fri", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-19", "day": 19, "dow": "Sat", "month": 6, "year": 2027, "is_weekend": true}, {"iso": "2027-06-20", "day": 20, "dow": "Sun", "month": 6, "year": 2027, "is_weekend": true}, {"iso": "2027-06-21", "day": 21, "dow": "Mon", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-22", "day": 22, "dow": "Tue", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-23", "day": 23, "dow": "Wed", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-24", "day": 24, "dow": "Thu", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-25", "day": 25, "dow": "Fri", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-26", "day": 26, "dow": "Sat", "month": 6, "year": 2027, "is_weekend": true}, {"iso": "2027-06-27", "day": 27, "dow": "Sun", "month": 6, "year": 2027, "is_weekend": true}, {"iso": "2027-06-28", "day": 28, "dow": "Mon", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-29", "day": 29, "dow": "Tue", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-06-30", "day": 30, "dow": "Wed", "month": 6, "year": 2027, "is_weekend": false}, {"iso": "2027-07-01", "day": 1, "dow": "Thu", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-02", "day": 2, "dow": "Fri", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-03", "day": 3, "dow": "Sat", "month": 7, "year": 2027, "is_weekend": true}, {"iso": "2027-07-04", "day": 4, "dow": "Sun", "month": 7, "year": 2027, "is_weekend": true}, {"iso": "2027-07-05", "day": 5, "dow": "Mon", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-06", "day": 6, "dow": "Tue", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-07", "day": 7, "dow": "Wed", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-08", "day": 8, "dow": "Thu", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-09", "day": 9, "dow": "Fri", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-10", "day": 10, "dow": "Sat", "month": 7, "year": 2027, "is_weekend": true}, {"iso": "2027-07-11", "day": 11, "dow": "Sun", "month": 7, "year": 2027, "is_weekend": true}, {"iso": "2027-07-12", "day": 12, "dow": "Mon", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-13", "day": 13, "dow": "Tue", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-14", "day": 14, "dow": "Wed", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-15", "day": 15, "dow": "Thu", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-16", "day": 16, "dow": "Fri", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-17", "day": 17, "dow": "Sat", "month": 7, "year": 2027, "is_weekend": true}, {"iso": "2027-07-18", "day": 18, "dow": "Sun", "month": 7, "year": 2027, "is_weekend": true}, {"iso": "2027-07-19", "day": 19, "dow": "Mon", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-20", "day": 20, "dow": "Tue", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-21", "day": 21, "dow": "Wed", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-22", "day": 22, "dow": "Thu", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-23", "day": 23, "dow": "Fri", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-24", "day": 24, "dow": "Sat", "month": 7, "year": 2027, "is_weekend": true}, {"iso": "2027-07-25", "day": 25, "dow": "Sun", "month": 7, "year": 2027, "is_weekend": true}, {"iso": "2027-07-26", "day": 26, "dow": "Mon", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-27", "day": 27, "dow": "Tue", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-28", "day": 28, "dow": "Wed", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-29", "day": 29, "dow": "Thu", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-30", "day": 30, "dow": "Fri", "month": 7, "year": 2027, "is_weekend": false}, {"iso": "2027-07-31", "day": 31, "dow": "Sat", "month": 7, "year": 2027, "is_weekend": true}, {"iso": "2027-08-01", "day": 1, "dow": "Sun", "month": 8, "year": 2027, "is_weekend": true}, {"iso": "2027-08-02", "day": 2, "dow": "Mon", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-03", "day": 3, "dow": "Tue", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-04", "day": 4, "dow": "Wed", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-05", "day": 5, "dow": "Thu", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-06", "day": 6, "dow": "Fri", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-07", "day": 7, "dow": "Sat", "month": 8, "year": 2027, "is_weekend": true}, {"iso": "2027-08-08", "day": 8, "dow": "Sun", "month": 8, "year": 2027, "is_weekend": true}, {"iso": "2027-08-09", "day": 9, "dow": "Mon", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-10", "day": 10, "dow": "Tue", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-11", "day": 11, "dow": "Wed", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-12", "day": 12, "dow": "Thu", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-13", "day": 13, "dow": "Fri", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-14", "day": 14, "dow": "Sat", "month": 8, "year": 2027, "is_weekend": true}, {"iso": "2027-08-15", "day": 15, "dow": "Sun", "month": 8, "year": 2027, "is_weekend": true}, {"iso": "2027-08-16", "day": 16, "dow": "Mon", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-17", "day": 17, "dow": "Tue", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-18", "day": 18, "dow": "Wed", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-19", "day": 19, "dow": "Thu", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-20", "day": 20, "dow": "Fri", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-21", "day": 21, "dow": "Sat", "month": 8, "year": 2027, "is_weekend": true}, {"iso": "2027-08-22", "day": 22, "dow": "Sun", "month": 8, "year": 2027, "is_weekend": true}, {"iso": "2027-08-23", "day": 23, "dow": "Mon", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-24", "day": 24, "dow": "Tue", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-25", "day": 25, "dow": "Wed", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-26", "day": 26, "dow": "Thu", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-27", "day": 27, "dow": "Fri", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-28", "day": 28, "dow": "Sat", "month": 8, "year": 2027, "is_weekend": true}, {"iso": "2027-08-29", "day": 29, "dow": "Sun", "month": 8, "year": 2027, "is_weekend": true}, {"iso": "2027-08-30", "day": 30, "dow": "Mon", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-08-31", "day": 31, "dow": "Tue", "month": 8, "year": 2027, "is_weekend": false}, {"iso": "2027-09-01", "day": 1, "dow": "Wed", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-02", "day": 2, "dow": "Thu", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-03", "day": 3, "dow": "Fri", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-04", "day": 4, "dow": "Sat", "month": 9, "year": 2027, "is_weekend": true}, {"iso": "2027-09-05", "day": 5, "dow": "Sun", "month": 9, "year": 2027, "is_weekend": true}, {"iso": "2027-09-06", "day": 6, "dow": "Mon", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-07", "day": 7, "dow": "Tue", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-08", "day": 8, "dow": "Wed", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-09", "day": 9, "dow": "Thu", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-10", "day": 10, "dow": "Fri", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-11", "day": 11, "dow": "Sat", "month": 9, "year": 2027, "is_weekend": true}, {"iso": "2027-09-12", "day": 12, "dow": "Sun", "month": 9, "year": 2027, "is_weekend": true}, {"iso": "2027-09-13", "day": 13, "dow": "Mon", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-14", "day": 14, "dow": "Tue", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-15", "day": 15, "dow": "Wed", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-16", "day": 16, "dow": "Thu", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-17", "day": 17, "dow": "Fri", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-18", "day": 18, "dow": "Sat", "month": 9, "year": 2027, "is_weekend": true}, {"iso": "2027-09-19", "day": 19, "dow": "Sun", "month": 9, "year": 2027, "is_weekend": true}, {"iso": "2027-09-20", "day": 20, "dow": "Mon", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-21", "day": 21, "dow": "Tue", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-22", "day": 22, "dow": "Wed", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-23", "day": 23, "dow": "Thu", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-24", "day": 24, "dow": "Fri", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-25", "day": 25, "dow": "Sat", "month": 9, "year": 2027, "is_weekend": true}, {"iso": "2027-09-26", "day": 26, "dow": "Sun", "month": 9, "year": 2027, "is_weekend": true}, {"iso": "2027-09-27", "day": 27, "dow": "Mon", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-28", "day": 28, "dow": "Tue", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-29", "day": 29, "dow": "Wed", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-09-30", "day": 30, "dow": "Thu", "month": 9, "year": 2027, "is_weekend": false}, {"iso": "2027-10-01", "day": 1, "dow": "Fri", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-02", "day": 2, "dow": "Sat", "month": 10, "year": 2027, "is_weekend": true}, {"iso": "2027-10-03", "day": 3, "dow": "Sun", "month": 10, "year": 2027, "is_weekend": true}, {"iso": "2027-10-04", "day": 4, "dow": "Mon", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-05", "day": 5, "dow": "Tue", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-06", "day": 6, "dow": "Wed", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-07", "day": 7, "dow": "Thu", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-08", "day": 8, "dow": "Fri", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-09", "day": 9, "dow": "Sat", "month": 10, "year": 2027, "is_weekend": true}, {"iso": "2027-10-10", "day": 10, "dow": "Sun", "month": 10, "year": 2027, "is_weekend": true}, {"iso": "2027-10-11", "day": 11, "dow": "Mon", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-12", "day": 12, "dow": "Tue", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-13", "day": 13, "dow": "Wed", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-14", "day": 14, "dow": "Thu", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-15", "day": 15, "dow": "Fri", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-16", "day": 16, "dow": "Sat", "month": 10, "year": 2027, "is_weekend": true}, {"iso": "2027-10-17", "day": 17, "dow": "Sun", "month": 10, "year": 2027, "is_weekend": true}, {"iso": "2027-10-18", "day": 18, "dow": "Mon", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-19", "day": 19, "dow": "Tue", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-20", "day": 20, "dow": "Wed", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-21", "day": 21, "dow": "Thu", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-22", "day": 22, "dow": "Fri", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-23", "day": 23, "dow": "Sat", "month": 10, "year": 2027, "is_weekend": true}, {"iso": "2027-10-24", "day": 24, "dow": "Sun", "month": 10, "year": 2027, "is_weekend": true}, {"iso": "2027-10-25", "day": 25, "dow": "Mon", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-26", "day": 26, "dow": "Tue", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-27", "day": 27, "dow": "Wed", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-28", "day": 28, "dow": "Thu", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-29", "day": 29, "dow": "Fri", "month": 10, "year": 2027, "is_weekend": false}, {"iso": "2027-10-30", "day": 30, "dow": "Sat", "month": 10, "year": 2027, "is_weekend": true}, {"iso": "2027-10-31", "day": 31, "dow": "Sun", "month": 10, "year": 2027, "is_weekend": true}, {"iso": "2027-11-01", "day": 1, "dow": "Mon", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-02", "day": 2, "dow": "Tue", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-03", "day": 3, "dow": "Wed", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-04", "day": 4, "dow": "Thu", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-05", "day": 5, "dow": "Fri", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-06", "day": 6, "dow": "Sat", "month": 11, "year": 2027, "is_weekend": true}, {"iso": "2027-11-07", "day": 7, "dow": "Sun", "month": 11, "year": 2027, "is_weekend": true}, {"iso": "2027-11-08", "day": 8, "dow": "Mon", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-09", "day": 9, "dow": "Tue", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-10", "day": 10, "dow": "Wed", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-11", "day": 11, "dow": "Thu", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-12", "day": 12, "dow": "Fri", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-13", "day": 13, "dow": "Sat", "month": 11, "year": 2027, "is_weekend": true}, {"iso": "2027-11-14", "day": 14, "dow": "Sun", "month": 11, "year": 2027, "is_weekend": true}, {"iso": "2027-11-15", "day": 15, "dow": "Mon", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-16", "day": 16, "dow": "Tue", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-17", "day": 17, "dow": "Wed", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-18", "day": 18, "dow": "Thu", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-19", "day": 19, "dow": "Fri", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-20", "day": 20, "dow": "Sat", "month": 11, "year": 2027, "is_weekend": true}, {"iso": "2027-11-21", "day": 21, "dow": "Sun", "month": 11, "year": 2027, "is_weekend": true}, {"iso": "2027-11-22", "day": 22, "dow": "Mon", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-23", "day": 23, "dow": "Tue", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-24", "day": 24, "dow": "Wed", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-25", "day": 25, "dow": "Thu", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-26", "day": 26, "dow": "Fri", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-27", "day": 27, "dow": "Sat", "month": 11, "year": 2027, "is_weekend": true}, {"iso": "2027-11-28", "day": 28, "dow": "Sun", "month": 11, "year": 2027, "is_weekend": true}, {"iso": "2027-11-29", "day": 29, "dow": "Mon", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-11-30", "day": 30, "dow": "Tue", "month": 11, "year": 2027, "is_weekend": false}, {"iso": "2027-12-01", "day": 1, "dow": "Wed", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-02", "day": 2, "dow": "Thu", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-03", "day": 3, "dow": "Fri", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-04", "day": 4, "dow": "Sat", "month": 12, "year": 2027, "is_weekend": true}, {"iso": "2027-12-05", "day": 5, "dow": "Sun", "month": 12, "year": 2027, "is_weekend": true}, {"iso": "2027-12-06", "day": 6, "dow": "Mon", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-07", "day": 7, "dow": "Tue", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-08", "day": 8, "dow": "Wed", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-09", "day": 9, "dow": "Thu", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-10", "day": 10, "dow": "Fri", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-11", "day": 11, "dow": "Sat", "month": 12, "year": 2027, "is_weekend": true}, {"iso": "2027-12-12", "day": 12, "dow": "Sun", "month": 12, "year": 2027, "is_weekend": true}, {"iso": "2027-12-13", "day": 13, "dow": "Mon", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-14", "day": 14, "dow": "Tue", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-15", "day": 15, "dow": "Wed", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-16", "day": 16, "dow": "Thu", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-17", "day": 17, "dow": "Fri", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-18", "day": 18, "dow": "Sat", "month": 12, "year": 2027, "is_weekend": true}, {"iso": "2027-12-19", "day": 19, "dow": "Sun", "month": 12, "year": 2027, "is_weekend": true}, {"iso": "2027-12-20", "day": 20, "dow": "Mon", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-21", "day": 21, "dow": "Tue", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-22", "day": 22, "dow": "Wed", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-23", "day": 23, "dow": "Thu", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-24", "day": 24, "dow": "Fri", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-25", "day": 25, "dow": "Sat", "month": 12, "year": 2027, "is_weekend": true}, {"iso": "2027-12-26", "day": 26, "dow": "Sun", "month": 12, "year": 2027, "is_weekend": true}, {"iso": "2027-12-27", "day": 27, "dow": "Mon", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-28", "day": 28, "dow": "Tue", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-29", "day": 29, "dow": "Wed", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-30", "day": 30, "dow": "Thu", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2027-12-31", "day": 31, "dow": "Fri", "month": 12, "year": 2027, "is_weekend": false}, {"iso": "2028-01-01", "day": 1, "dow": "Sat", "month": 1, "year": 2028, "is_weekend": true}, {"iso": "2028-01-02", "day": 2, "dow": "Sun", "month": 1, "year": 2028, "is_weekend": true}, {"iso": "2028-01-03", "day": 3, "dow": "Mon", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-04", "day": 4, "dow": "Tue", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-05", "day": 5, "dow": "Wed", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-06", "day": 6, "dow": "Thu", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-07", "day": 7, "dow": "Fri", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-08", "day": 8, "dow": "Sat", "month": 1, "year": 2028, "is_weekend": true}, {"iso": "2028-01-09", "day": 9, "dow": "Sun", "month": 1, "year": 2028, "is_weekend": true}, {"iso": "2028-01-10", "day": 10, "dow": "Mon", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-11", "day": 11, "dow": "Tue", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-12", "day": 12, "dow": "Wed", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-13", "day": 13, "dow": "Thu", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-14", "day": 14, "dow": "Fri", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-15", "day": 15, "dow": "Sat", "month": 1, "year": 2028, "is_weekend": true}, {"iso": "2028-01-16", "day": 16, "dow": "Sun", "month": 1, "year": 2028, "is_weekend": true}, {"iso": "2028-01-17", "day": 17, "dow": "Mon", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-18", "day": 18, "dow": "Tue", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-19", "day": 19, "dow": "Wed", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-20", "day": 20, "dow": "Thu", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-21", "day": 21, "dow": "Fri", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-22", "day": 22, "dow": "Sat", "month": 1, "year": 2028, "is_weekend": true}, {"iso": "2028-01-23", "day": 23, "dow": "Sun", "month": 1, "year": 2028, "is_weekend": true}, {"iso": "2028-01-24", "day": 24, "dow": "Mon", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-25", "day": 25, "dow": "Tue", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-26", "day": 26, "dow": "Wed", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-27", "day": 27, "dow": "Thu", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-28", "day": 28, "dow": "Fri", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-01-29", "day": 29, "dow": "Sat", "month": 1, "year": 2028, "is_weekend": true}, {"iso": "2028-01-30", "day": 30, "dow": "Sun", "month": 1, "year": 2028, "is_weekend": true}, {"iso": "2028-01-31", "day": 31, "dow": "Mon", "month": 1, "year": 2028, "is_weekend": false}, {"iso": "2028-02-01", "day": 1, "dow": "Tue", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-02", "day": 2, "dow": "Wed", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-03", "day": 3, "dow": "Thu", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-04", "day": 4, "dow": "Fri", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-05", "day": 5, "dow": "Sat", "month": 2, "year": 2028, "is_weekend": true}, {"iso": "2028-02-06", "day": 6, "dow": "Sun", "month": 2, "year": 2028, "is_weekend": true}, {"iso": "2028-02-07", "day": 7, "dow": "Mon", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-08", "day": 8, "dow": "Tue", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-09", "day": 9, "dow": "Wed", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-10", "day": 10, "dow": "Thu", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-11", "day": 11, "dow": "Fri", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-12", "day": 12, "dow": "Sat", "month": 2, "year": 2028, "is_weekend": true}, {"iso": "2028-02-13", "day": 13, "dow": "Sun", "month": 2, "year": 2028, "is_weekend": true}, {"iso": "2028-02-14", "day": 14, "dow": "Mon", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-15", "day": 15, "dow": "Tue", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-16", "day": 16, "dow": "Wed", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-17", "day": 17, "dow": "Thu", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-18", "day": 18, "dow": "Fri", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-19", "day": 19, "dow": "Sat", "month": 2, "year": 2028, "is_weekend": true}, {"iso": "2028-02-20", "day": 20, "dow": "Sun", "month": 2, "year": 2028, "is_weekend": true}, {"iso": "2028-02-21", "day": 21, "dow": "Mon", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-22", "day": 22, "dow": "Tue", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-23", "day": 23, "dow": "Wed", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-24", "day": 24, "dow": "Thu", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-25", "day": 25, "dow": "Fri", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-26", "day": 26, "dow": "Sat", "month": 2, "year": 2028, "is_weekend": true}, {"iso": "2028-02-27", "day": 27, "dow": "Sun", "month": 2, "year": 2028, "is_weekend": true}, {"iso": "2028-02-28", "day": 28, "dow": "Mon", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-02-29", "day": 29, "dow": "Tue", "month": 2, "year": 2028, "is_weekend": false}, {"iso": "2028-03-01", "day": 1, "dow": "Wed", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-02", "day": 2, "dow": "Thu", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-03", "day": 3, "dow": "Fri", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-04", "day": 4, "dow": "Sat", "month": 3, "year": 2028, "is_weekend": true}, {"iso": "2028-03-05", "day": 5, "dow": "Sun", "month": 3, "year": 2028, "is_weekend": true}, {"iso": "2028-03-06", "day": 6, "dow": "Mon", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-07", "day": 7, "dow": "Tue", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-08", "day": 8, "dow": "Wed", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-09", "day": 9, "dow": "Thu", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-10", "day": 10, "dow": "Fri", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-11", "day": 11, "dow": "Sat", "month": 3, "year": 2028, "is_weekend": true}, {"iso": "2028-03-12", "day": 12, "dow": "Sun", "month": 3, "year": 2028, "is_weekend": true}, {"iso": "2028-03-13", "day": 13, "dow": "Mon", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-14", "day": 14, "dow": "Tue", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-15", "day": 15, "dow": "Wed", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-16", "day": 16, "dow": "Thu", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-17", "day": 17, "dow": "Fri", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-18", "day": 18, "dow": "Sat", "month": 3, "year": 2028, "is_weekend": true}, {"iso": "2028-03-19", "day": 19, "dow": "Sun", "month": 3, "year": 2028, "is_weekend": true}, {"iso": "2028-03-20", "day": 20, "dow": "Mon", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-21", "day": 21, "dow": "Tue", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-22", "day": 22, "dow": "Wed", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-23", "day": 23, "dow": "Thu", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-24", "day": 24, "dow": "Fri", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-25", "day": 25, "dow": "Sat", "month": 3, "year": 2028, "is_weekend": true}, {"iso": "2028-03-26", "day": 26, "dow": "Sun", "month": 3, "year": 2028, "is_weekend": true}, {"iso": "2028-03-27", "day": 27, "dow": "Mon", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-28", "day": 28, "dow": "Tue", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-29", "day": 29, "dow": "Wed", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-30", "day": 30, "dow": "Thu", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-03-31", "day": 31, "dow": "Fri", "month": 3, "year": 2028, "is_weekend": false}, {"iso": "2028-04-01", "day": 1, "dow": "Sat", "month": 4, "year": 2028, "is_weekend": true}, {"iso": "2028-04-02", "day": 2, "dow": "Sun", "month": 4, "year": 2028, "is_weekend": true}, {"iso": "2028-04-03", "day": 3, "dow": "Mon", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-04", "day": 4, "dow": "Tue", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-05", "day": 5, "dow": "Wed", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-06", "day": 6, "dow": "Thu", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-07", "day": 7, "dow": "Fri", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-08", "day": 8, "dow": "Sat", "month": 4, "year": 2028, "is_weekend": true}, {"iso": "2028-04-09", "day": 9, "dow": "Sun", "month": 4, "year": 2028, "is_weekend": true}, {"iso": "2028-04-10", "day": 10, "dow": "Mon", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-11", "day": 11, "dow": "Tue", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-12", "day": 12, "dow": "Wed", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-13", "day": 13, "dow": "Thu", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-14", "day": 14, "dow": "Fri", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-15", "day": 15, "dow": "Sat", "month": 4, "year": 2028, "is_weekend": true}, {"iso": "2028-04-16", "day": 16, "dow": "Sun", "month": 4, "year": 2028, "is_weekend": true}, {"iso": "2028-04-17", "day": 17, "dow": "Mon", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-18", "day": 18, "dow": "Tue", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-19", "day": 19, "dow": "Wed", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-20", "day": 20, "dow": "Thu", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-21", "day": 21, "dow": "Fri", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-22", "day": 22, "dow": "Sat", "month": 4, "year": 2028, "is_weekend": true}, {"iso": "2028-04-23", "day": 23, "dow": "Sun", "month": 4, "year": 2028, "is_weekend": true}, {"iso": "2028-04-24", "day": 24, "dow": "Mon", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-25", "day": 25, "dow": "Tue", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-26", "day": 26, "dow": "Wed", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-27", "day": 27, "dow": "Thu", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-28", "day": 28, "dow": "Fri", "month": 4, "year": 2028, "is_weekend": false}, {"iso": "2028-04-29", "day": 29, "dow": "Sat", "month": 4, "year": 2028, "is_weekend": true}, {"iso": "2028-04-30", "day": 30, "dow": "Sun", "month": 4, "year": 2028, "is_weekend": true}, {"iso": "2028-05-01", "day": 1, "dow": "Mon", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-02", "day": 2, "dow": "Tue", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-03", "day": 3, "dow": "Wed", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-04", "day": 4, "dow": "Thu", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-05", "day": 5, "dow": "Fri", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-06", "day": 6, "dow": "Sat", "month": 5, "year": 2028, "is_weekend": true}, {"iso": "2028-05-07", "day": 7, "dow": "Sun", "month": 5, "year": 2028, "is_weekend": true}, {"iso": "2028-05-08", "day": 8, "dow": "Mon", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-09", "day": 9, "dow": "Tue", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-10", "day": 10, "dow": "Wed", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-11", "day": 11, "dow": "Thu", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-12", "day": 12, "dow": "Fri", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-13", "day": 13, "dow": "Sat", "month": 5, "year": 2028, "is_weekend": true}, {"iso": "2028-05-14", "day": 14, "dow": "Sun", "month": 5, "year": 2028, "is_weekend": true}, {"iso": "2028-05-15", "day": 15, "dow": "Mon", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-16", "day": 16, "dow": "Tue", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-17", "day": 17, "dow": "Wed", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-18", "day": 18, "dow": "Thu", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-19", "day": 19, "dow": "Fri", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-20", "day": 20, "dow": "Sat", "month": 5, "year": 2028, "is_weekend": true}, {"iso": "2028-05-21", "day": 21, "dow": "Sun", "month": 5, "year": 2028, "is_weekend": true}, {"iso": "2028-05-22", "day": 22, "dow": "Mon", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-23", "day": 23, "dow": "Tue", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-24", "day": 24, "dow": "Wed", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-25", "day": 25, "dow": "Thu", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-26", "day": 26, "dow": "Fri", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-27", "day": 27, "dow": "Sat", "month": 5, "year": 2028, "is_weekend": true}, {"iso": "2028-05-28", "day": 28, "dow": "Sun", "month": 5, "year": 2028, "is_weekend": true}, {"iso": "2028-05-29", "day": 29, "dow": "Mon", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-30", "day": 30, "dow": "Tue", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-05-31", "day": 31, "dow": "Wed", "month": 5, "year": 2028, "is_weekend": false}, {"iso": "2028-06-01", "day": 1, "dow": "Thu", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-02", "day": 2, "dow": "Fri", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-03", "day": 3, "dow": "Sat", "month": 6, "year": 2028, "is_weekend": true}, {"iso": "2028-06-04", "day": 4, "dow": "Sun", "month": 6, "year": 2028, "is_weekend": true}, {"iso": "2028-06-05", "day": 5, "dow": "Mon", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-06", "day": 6, "dow": "Tue", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-07", "day": 7, "dow": "Wed", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-08", "day": 8, "dow": "Thu", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-09", "day": 9, "dow": "Fri", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-10", "day": 10, "dow": "Sat", "month": 6, "year": 2028, "is_weekend": true}, {"iso": "2028-06-11", "day": 11, "dow": "Sun", "month": 6, "year": 2028, "is_weekend": true}, {"iso": "2028-06-12", "day": 12, "dow": "Mon", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-13", "day": 13, "dow": "Tue", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-14", "day": 14, "dow": "Wed", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-15", "day": 15, "dow": "Thu", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-16", "day": 16, "dow": "Fri", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-17", "day": 17, "dow": "Sat", "month": 6, "year": 2028, "is_weekend": true}, {"iso": "2028-06-18", "day": 18, "dow": "Sun", "month": 6, "year": 2028, "is_weekend": true}, {"iso": "2028-06-19", "day": 19, "dow": "Mon", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-20", "day": 20, "dow": "Tue", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-21", "day": 21, "dow": "Wed", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-22", "day": 22, "dow": "Thu", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-23", "day": 23, "dow": "Fri", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-24", "day": 24, "dow": "Sat", "month": 6, "year": 2028, "is_weekend": true}, {"iso": "2028-06-25", "day": 25, "dow": "Sun", "month": 6, "year": 2028, "is_weekend": true}, {"iso": "2028-06-26", "day": 26, "dow": "Mon", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-27", "day": 27, "dow": "Tue", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-28", "day": 28, "dow": "Wed", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-29", "day": 29, "dow": "Thu", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-06-30", "day": 30, "dow": "Fri", "month": 6, "year": 2028, "is_weekend": false}, {"iso": "2028-07-01", "day": 1, "dow": "Sat", "month": 7, "year": 2028, "is_weekend": true}, {"iso": "2028-07-02", "day": 2, "dow": "Sun", "month": 7, "year": 2028, "is_weekend": true}, {"iso": "2028-07-03", "day": 3, "dow": "Mon", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-04", "day": 4, "dow": "Tue", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-05", "day": 5, "dow": "Wed", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-06", "day": 6, "dow": "Thu", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-07", "day": 7, "dow": "Fri", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-08", "day": 8, "dow": "Sat", "month": 7, "year": 2028, "is_weekend": true}, {"iso": "2028-07-09", "day": 9, "dow": "Sun", "month": 7, "year": 2028, "is_weekend": true}, {"iso": "2028-07-10", "day": 10, "dow": "Mon", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-11", "day": 11, "dow": "Tue", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-12", "day": 12, "dow": "Wed", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-13", "day": 13, "dow": "Thu", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-14", "day": 14, "dow": "Fri", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-15", "day": 15, "dow": "Sat", "month": 7, "year": 2028, "is_weekend": true}, {"iso": "2028-07-16", "day": 16, "dow": "Sun", "month": 7, "year": 2028, "is_weekend": true}, {"iso": "2028-07-17", "day": 17, "dow": "Mon", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-18", "day": 18, "dow": "Tue", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-19", "day": 19, "dow": "Wed", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-20", "day": 20, "dow": "Thu", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-21", "day": 21, "dow": "Fri", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-22", "day": 22, "dow": "Sat", "month": 7, "year": 2028, "is_weekend": true}, {"iso": "2028-07-23", "day": 23, "dow": "Sun", "month": 7, "year": 2028, "is_weekend": true}, {"iso": "2028-07-24", "day": 24, "dow": "Mon", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-25", "day": 25, "dow": "Tue", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-26", "day": 26, "dow": "Wed", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-27", "day": 27, "dow": "Thu", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-28", "day": 28, "dow": "Fri", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-07-29", "day": 29, "dow": "Sat", "month": 7, "year": 2028, "is_weekend": true}, {"iso": "2028-07-30", "day": 30, "dow": "Sun", "month": 7, "year": 2028, "is_weekend": true}, {"iso": "2028-07-31", "day": 31, "dow": "Mon", "month": 7, "year": 2028, "is_weekend": false}, {"iso": "2028-08-01", "day": 1, "dow": "Tue", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-02", "day": 2, "dow": "Wed", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-03", "day": 3, "dow": "Thu", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-04", "day": 4, "dow": "Fri", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-05", "day": 5, "dow": "Sat", "month": 8, "year": 2028, "is_weekend": true}, {"iso": "2028-08-06", "day": 6, "dow": "Sun", "month": 8, "year": 2028, "is_weekend": true}, {"iso": "2028-08-07", "day": 7, "dow": "Mon", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-08", "day": 8, "dow": "Tue", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-09", "day": 9, "dow": "Wed", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-10", "day": 10, "dow": "Thu", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-11", "day": 11, "dow": "Fri", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-12", "day": 12, "dow": "Sat", "month": 8, "year": 2028, "is_weekend": true}, {"iso": "2028-08-13", "day": 13, "dow": "Sun", "month": 8, "year": 2028, "is_weekend": true}, {"iso": "2028-08-14", "day": 14, "dow": "Mon", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-15", "day": 15, "dow": "Tue", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-16", "day": 16, "dow": "Wed", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-17", "day": 17, "dow": "Thu", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-18", "day": 18, "dow": "Fri", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-19", "day": 19, "dow": "Sat", "month": 8, "year": 2028, "is_weekend": true}, {"iso": "2028-08-20", "day": 20, "dow": "Sun", "month": 8, "year": 2028, "is_weekend": true}, {"iso": "2028-08-21", "day": 21, "dow": "Mon", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-22", "day": 22, "dow": "Tue", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-23", "day": 23, "dow": "Wed", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-24", "day": 24, "dow": "Thu", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-25", "day": 25, "dow": "Fri", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-26", "day": 26, "dow": "Sat", "month": 8, "year": 2028, "is_weekend": true}, {"iso": "2028-08-27", "day": 27, "dow": "Sun", "month": 8, "year": 2028, "is_weekend": true}, {"iso": "2028-08-28", "day": 28, "dow": "Mon", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-29", "day": 29, "dow": "Tue", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-30", "day": 30, "dow": "Wed", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-08-31", "day": 31, "dow": "Thu", "month": 8, "year": 2028, "is_weekend": false}, {"iso": "2028-09-01", "day": 1, "dow": "Fri", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-02", "day": 2, "dow": "Sat", "month": 9, "year": 2028, "is_weekend": true}, {"iso": "2028-09-03", "day": 3, "dow": "Sun", "month": 9, "year": 2028, "is_weekend": true}, {"iso": "2028-09-04", "day": 4, "dow": "Mon", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-05", "day": 5, "dow": "Tue", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-06", "day": 6, "dow": "Wed", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-07", "day": 7, "dow": "Thu", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-08", "day": 8, "dow": "Fri", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-09", "day": 9, "dow": "Sat", "month": 9, "year": 2028, "is_weekend": true}, {"iso": "2028-09-10", "day": 10, "dow": "Sun", "month": 9, "year": 2028, "is_weekend": true}, {"iso": "2028-09-11", "day": 11, "dow": "Mon", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-12", "day": 12, "dow": "Tue", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-13", "day": 13, "dow": "Wed", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-14", "day": 14, "dow": "Thu", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-15", "day": 15, "dow": "Fri", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-16", "day": 16, "dow": "Sat", "month": 9, "year": 2028, "is_weekend": true}, {"iso": "2028-09-17", "day": 17, "dow": "Sun", "month": 9, "year": 2028, "is_weekend": true}, {"iso": "2028-09-18", "day": 18, "dow": "Mon", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-19", "day": 19, "dow": "Tue", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-20", "day": 20, "dow": "Wed", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-21", "day": 21, "dow": "Thu", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-22", "day": 22, "dow": "Fri", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-23", "day": 23, "dow": "Sat", "month": 9, "year": 2028, "is_weekend": true}, {"iso": "2028-09-24", "day": 24, "dow": "Sun", "month": 9, "year": 2028, "is_weekend": true}, {"iso": "2028-09-25", "day": 25, "dow": "Mon", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-26", "day": 26, "dow": "Tue", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-27", "day": 27, "dow": "Wed", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-28", "day": 28, "dow": "Thu", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-29", "day": 29, "dow": "Fri", "month": 9, "year": 2028, "is_weekend": false}, {"iso": "2028-09-30", "day": 30, "dow": "Sat", "month": 9, "year": 2028, "is_weekend": true}, {"iso": "2028-10-01", "day": 1, "dow": "Sun", "month": 10, "year": 2028, "is_weekend": true}, {"iso": "2028-10-02", "day": 2, "dow": "Mon", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-03", "day": 3, "dow": "Tue", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-04", "day": 4, "dow": "Wed", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-05", "day": 5, "dow": "Thu", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-06", "day": 6, "dow": "Fri", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-07", "day": 7, "dow": "Sat", "month": 10, "year": 2028, "is_weekend": true}, {"iso": "2028-10-08", "day": 8, "dow": "Sun", "month": 10, "year": 2028, "is_weekend": true}, {"iso": "2028-10-09", "day": 9, "dow": "Mon", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-10", "day": 10, "dow": "Tue", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-11", "day": 11, "dow": "Wed", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-12", "day": 12, "dow": "Thu", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-13", "day": 13, "dow": "Fri", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-14", "day": 14, "dow": "Sat", "month": 10, "year": 2028, "is_weekend": true}, {"iso": "2028-10-15", "day": 15, "dow": "Sun", "month": 10, "year": 2028, "is_weekend": true}, {"iso": "2028-10-16", "day": 16, "dow": "Mon", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-17", "day": 17, "dow": "Tue", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-18", "day": 18, "dow": "Wed", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-19", "day": 19, "dow": "Thu", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-20", "day": 20, "dow": "Fri", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-21", "day": 21, "dow": "Sat", "month": 10, "year": 2028, "is_weekend": true}, {"iso": "2028-10-22", "day": 22, "dow": "Sun", "month": 10, "year": 2028, "is_weekend": true}, {"iso": "2028-10-23", "day": 23, "dow": "Mon", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-24", "day": 24, "dow": "Tue", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-25", "day": 25, "dow": "Wed", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-26", "day": 26, "dow": "Thu", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-27", "day": 27, "dow": "Fri", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-28", "day": 28, "dow": "Sat", "month": 10, "year": 2028, "is_weekend": true}, {"iso": "2028-10-29", "day": 29, "dow": "Sun", "month": 10, "year": 2028, "is_weekend": true}, {"iso": "2028-10-30", "day": 30, "dow": "Mon", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-10-31", "day": 31, "dow": "Tue", "month": 10, "year": 2028, "is_weekend": false}, {"iso": "2028-11-01", "day": 1, "dow": "Wed", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-02", "day": 2, "dow": "Thu", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-03", "day": 3, "dow": "Fri", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-04", "day": 4, "dow": "Sat", "month": 11, "year": 2028, "is_weekend": true}, {"iso": "2028-11-05", "day": 5, "dow": "Sun", "month": 11, "year": 2028, "is_weekend": true}, {"iso": "2028-11-06", "day": 6, "dow": "Mon", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-07", "day": 7, "dow": "Tue", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-08", "day": 8, "dow": "Wed", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-09", "day": 9, "dow": "Thu", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-10", "day": 10, "dow": "Fri", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-11", "day": 11, "dow": "Sat", "month": 11, "year": 2028, "is_weekend": true}, {"iso": "2028-11-12", "day": 12, "dow": "Sun", "month": 11, "year": 2028, "is_weekend": true}, {"iso": "2028-11-13", "day": 13, "dow": "Mon", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-14", "day": 14, "dow": "Tue", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-15", "day": 15, "dow": "Wed", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-16", "day": 16, "dow": "Thu", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-17", "day": 17, "dow": "Fri", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-18", "day": 18, "dow": "Sat", "month": 11, "year": 2028, "is_weekend": true}, {"iso": "2028-11-19", "day": 19, "dow": "Sun", "month": 11, "year": 2028, "is_weekend": true}, {"iso": "2028-11-20", "day": 20, "dow": "Mon", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-21", "day": 21, "dow": "Tue", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-22", "day": 22, "dow": "Wed", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-23", "day": 23, "dow": "Thu", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-24", "day": 24, "dow": "Fri", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-25", "day": 25, "dow": "Sat", "month": 11, "year": 2028, "is_weekend": true}, {"iso": "2028-11-26", "day": 26, "dow": "Sun", "month": 11, "year": 2028, "is_weekend": true}, {"iso": "2028-11-27", "day": 27, "dow": "Mon", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-28", "day": 28, "dow": "Tue", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-29", "day": 29, "dow": "Wed", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-11-30", "day": 30, "dow": "Thu", "month": 11, "year": 2028, "is_weekend": false}, {"iso": "2028-12-01", "day": 1, "dow": "Fri", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-02", "day": 2, "dow": "Sat", "month": 12, "year": 2028, "is_weekend": true}, {"iso": "2028-12-03", "day": 3, "dow": "Sun", "month": 12, "year": 2028, "is_weekend": true}, {"iso": "2028-12-04", "day": 4, "dow": "Mon", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-05", "day": 5, "dow": "Tue", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-06", "day": 6, "dow": "Wed", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-07", "day": 7, "dow": "Thu", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-08", "day": 8, "dow": "Fri", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-09", "day": 9, "dow": "Sat", "month": 12, "year": 2028, "is_weekend": true}, {"iso": "2028-12-10", "day": 10, "dow": "Sun", "month": 12, "year": 2028, "is_weekend": true}, {"iso": "2028-12-11", "day": 11, "dow": "Mon", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-12", "day": 12, "dow": "Tue", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-13", "day": 13, "dow": "Wed", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-14", "day": 14, "dow": "Thu", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-15", "day": 15, "dow": "Fri", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-16", "day": 16, "dow": "Sat", "month": 12, "year": 2028, "is_weekend": true}, {"iso": "2028-12-17", "day": 17, "dow": "Sun", "month": 12, "year": 2028, "is_weekend": true}, {"iso": "2028-12-18", "day": 18, "dow": "Mon", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-19", "day": 19, "dow": "Tue", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-20", "day": 20, "dow": "Wed", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-21", "day": 21, "dow": "Thu", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-22", "day": 22, "dow": "Fri", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-23", "day": 23, "dow": "Sat", "month": 12, "year": 2028, "is_weekend": true}, {"iso": "2028-12-24", "day": 24, "dow": "Sun", "month": 12, "year": 2028, "is_weekend": true}, {"iso": "2028-12-25", "day": 25, "dow": "Mon", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-26", "day": 26, "dow": "Tue", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-27", "day": 27, "dow": "Wed", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-28", "day": 28, "dow": "Thu", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-29", "day": 29, "dow": "Fri", "month": 12, "year": 2028, "is_weekend": false}, {"iso": "2028-12-30", "day": 30, "dow": "Sat", "month": 12, "year": 2028, "is_weekend": true}, {"iso": "2028-12-31", "day": 31, "dow": "Sun", "month": 12, "year": 2028, "is_weekend": true}, {"iso": "2029-01-01", "day": 1, "dow": "Mon", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-02", "day": 2, "dow": "Tue", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-03", "day": 3, "dow": "Wed", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-04", "day": 4, "dow": "Thu", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-05", "day": 5, "dow": "Fri", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-06", "day": 6, "dow": "Sat", "month": 1, "year": 2029, "is_weekend": true}, {"iso": "2029-01-07", "day": 7, "dow": "Sun", "month": 1, "year": 2029, "is_weekend": true}, {"iso": "2029-01-08", "day": 8, "dow": "Mon", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-09", "day": 9, "dow": "Tue", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-10", "day": 10, "dow": "Wed", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-11", "day": 11, "dow": "Thu", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-12", "day": 12, "dow": "Fri", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-13", "day": 13, "dow": "Sat", "month": 1, "year": 2029, "is_weekend": true}, {"iso": "2029-01-14", "day": 14, "dow": "Sun", "month": 1, "year": 2029, "is_weekend": true}, {"iso": "2029-01-15", "day": 15, "dow": "Mon", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-16", "day": 16, "dow": "Tue", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-17", "day": 17, "dow": "Wed", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-18", "day": 18, "dow": "Thu", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-19", "day": 19, "dow": "Fri", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-20", "day": 20, "dow": "Sat", "month": 1, "year": 2029, "is_weekend": true}, {"iso": "2029-01-21", "day": 21, "dow": "Sun", "month": 1, "year": 2029, "is_weekend": true}, {"iso": "2029-01-22", "day": 22, "dow": "Mon", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-23", "day": 23, "dow": "Tue", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-24", "day": 24, "dow": "Wed", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-25", "day": 25, "dow": "Thu", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-26", "day": 26, "dow": "Fri", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-27", "day": 27, "dow": "Sat", "month": 1, "year": 2029, "is_weekend": true}, {"iso": "2029-01-28", "day": 28, "dow": "Sun", "month": 1, "year": 2029, "is_weekend": true}, {"iso": "2029-01-29", "day": 29, "dow": "Mon", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-30", "day": 30, "dow": "Tue", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-01-31", "day": 31, "dow": "Wed", "month": 1, "year": 2029, "is_weekend": false}, {"iso": "2029-02-01", "day": 1, "dow": "Thu", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-02", "day": 2, "dow": "Fri", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-03", "day": 3, "dow": "Sat", "month": 2, "year": 2029, "is_weekend": true}, {"iso": "2029-02-04", "day": 4, "dow": "Sun", "month": 2, "year": 2029, "is_weekend": true}, {"iso": "2029-02-05", "day": 5, "dow": "Mon", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-06", "day": 6, "dow": "Tue", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-07", "day": 7, "dow": "Wed", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-08", "day": 8, "dow": "Thu", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-09", "day": 9, "dow": "Fri", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-10", "day": 10, "dow": "Sat", "month": 2, "year": 2029, "is_weekend": true}, {"iso": "2029-02-11", "day": 11, "dow": "Sun", "month": 2, "year": 2029, "is_weekend": true}, {"iso": "2029-02-12", "day": 12, "dow": "Mon", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-13", "day": 13, "dow": "Tue", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-14", "day": 14, "dow": "Wed", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-15", "day": 15, "dow": "Thu", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-16", "day": 16, "dow": "Fri", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-17", "day": 17, "dow": "Sat", "month": 2, "year": 2029, "is_weekend": true}, {"iso": "2029-02-18", "day": 18, "dow": "Sun", "month": 2, "year": 2029, "is_weekend": true}, {"iso": "2029-02-19", "day": 19, "dow": "Mon", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-20", "day": 20, "dow": "Tue", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-21", "day": 21, "dow": "Wed", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-22", "day": 22, "dow": "Thu", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-23", "day": 23, "dow": "Fri", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-24", "day": 24, "dow": "Sat", "month": 2, "year": 2029, "is_weekend": true}, {"iso": "2029-02-25", "day": 25, "dow": "Sun", "month": 2, "year": 2029, "is_weekend": true}, {"iso": "2029-02-26", "day": 26, "dow": "Mon", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-27", "day": 27, "dow": "Tue", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-02-28", "day": 28, "dow": "Wed", "month": 2, "year": 2029, "is_weekend": false}, {"iso": "2029-03-01", "day": 1, "dow": "Thu", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-02", "day": 2, "dow": "Fri", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-03", "day": 3, "dow": "Sat", "month": 3, "year": 2029, "is_weekend": true}, {"iso": "2029-03-04", "day": 4, "dow": "Sun", "month": 3, "year": 2029, "is_weekend": true}, {"iso": "2029-03-05", "day": 5, "dow": "Mon", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-06", "day": 6, "dow": "Tue", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-07", "day": 7, "dow": "Wed", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-08", "day": 8, "dow": "Thu", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-09", "day": 9, "dow": "Fri", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-10", "day": 10, "dow": "Sat", "month": 3, "year": 2029, "is_weekend": true}, {"iso": "2029-03-11", "day": 11, "dow": "Sun", "month": 3, "year": 2029, "is_weekend": true}, {"iso": "2029-03-12", "day": 12, "dow": "Mon", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-13", "day": 13, "dow": "Tue", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-14", "day": 14, "dow": "Wed", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-15", "day": 15, "dow": "Thu", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-16", "day": 16, "dow": "Fri", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-17", "day": 17, "dow": "Sat", "month": 3, "year": 2029, "is_weekend": true}, {"iso": "2029-03-18", "day": 18, "dow": "Sun", "month": 3, "year": 2029, "is_weekend": true}, {"iso": "2029-03-19", "day": 19, "dow": "Mon", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-20", "day": 20, "dow": "Tue", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-21", "day": 21, "dow": "Wed", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-22", "day": 22, "dow": "Thu", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-23", "day": 23, "dow": "Fri", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-24", "day": 24, "dow": "Sat", "month": 3, "year": 2029, "is_weekend": true}, {"iso": "2029-03-25", "day": 25, "dow": "Sun", "month": 3, "year": 2029, "is_weekend": true}, {"iso": "2029-03-26", "day": 26, "dow": "Mon", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-27", "day": 27, "dow": "Tue", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-28", "day": 28, "dow": "Wed", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-29", "day": 29, "dow": "Thu", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-30", "day": 30, "dow": "Fri", "month": 3, "year": 2029, "is_weekend": false}, {"iso": "2029-03-31", "day": 31, "dow": "Sat", "month": 3, "year": 2029, "is_weekend": true}, {"iso": "2029-04-01", "day": 1, "dow": "Sun", "month": 4, "year": 2029, "is_weekend": true}, {"iso": "2029-04-02", "day": 2, "dow": "Mon", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-03", "day": 3, "dow": "Tue", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-04", "day": 4, "dow": "Wed", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-05", "day": 5, "dow": "Thu", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-06", "day": 6, "dow": "Fri", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-07", "day": 7, "dow": "Sat", "month": 4, "year": 2029, "is_weekend": true}, {"iso": "2029-04-08", "day": 8, "dow": "Sun", "month": 4, "year": 2029, "is_weekend": true}, {"iso": "2029-04-09", "day": 9, "dow": "Mon", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-10", "day": 10, "dow": "Tue", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-11", "day": 11, "dow": "Wed", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-12", "day": 12, "dow": "Thu", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-13", "day": 13, "dow": "Fri", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-14", "day": 14, "dow": "Sat", "month": 4, "year": 2029, "is_weekend": true}, {"iso": "2029-04-15", "day": 15, "dow": "Sun", "month": 4, "year": 2029, "is_weekend": true}, {"iso": "2029-04-16", "day": 16, "dow": "Mon", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-17", "day": 17, "dow": "Tue", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-18", "day": 18, "dow": "Wed", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-19", "day": 19, "dow": "Thu", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-20", "day": 20, "dow": "Fri", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-21", "day": 21, "dow": "Sat", "month": 4, "year": 2029, "is_weekend": true}, {"iso": "2029-04-22", "day": 22, "dow": "Sun", "month": 4, "year": 2029, "is_weekend": true}, {"iso": "2029-04-23", "day": 23, "dow": "Mon", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-24", "day": 24, "dow": "Tue", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-25", "day": 25, "dow": "Wed", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-26", "day": 26, "dow": "Thu", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-27", "day": 27, "dow": "Fri", "month": 4, "year": 2029, "is_weekend": false}, {"iso": "2029-04-28", "day": 28, "dow": "Sat", "month": 4, "year": 2029, "is_weekend": true}, {"iso": "2029-04-29", "day": 29, "dow": "Sun", "month": 4, "year": 2029, "is_weekend": true}, {"iso": "2029-04-30", "day": 30, "dow": "Mon", "month": 4, "year": 2029, "is_weekend": false}], "sections": [{"name": "MCLB Barstow", "group": "Unit"}, {"name": "HQCO", "group": "Unit"}, {"name": "S1", "group": "Unit"}, {"name": "S3", "group": "Unit"}, {"name": "S4", "group": "Unit"}, {"name": "S6", "group": "Unit"}, {"name": "S8", "group": "Unit"}, {"name": "PMO", "group": "Unit"}, {"name": "Fire", "group": "Unit"}, {"name": "SF", "group": "Unit"}, {"name": "Safety", "group": "Unit"}, {"name": "MCCS", "group": "Unit"}, {"name": "COMMSTRAT", "group": "Unit"}, {"name": "HRO", "group": "Unit"}, {"name": "EEO", "group": "Unit"}, {"name": "Mounted Color Guard", "group": "Unit"}, {"name": "Walking Color Guard", "group": "Unit"}, {"name": "Other / Routine", "group": "Unit"}, {"name": "MCMAP", "group": "Category"}, {"name": "PME (LCpl)", "group": "Category"}, {"name": "PME (Cpl)", "group": "Category"}, {"name": "PME (Sgt)", "group": "Category"}, {"name": "PME (SSgt)", "group": "Category"}, {"name": "PME (GySgt)", "group": "Category"}, {"name": "Rifle Range", "group": "Category"}, {"name": "Pistol Range", "group": "Category"}, {"name": "Stand-Down", "group": "Category"}, {"name": "Administrative", "group": "Category"}, {"name": "Inspection", "group": "Category"}], "events": []}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const TODAY = new Date().toISOString().slice(0, 10);
+const STORAGE_KEY = 'teep-yearview-user-events-v1';
+
+// ---------- Time options (military, 30-min) ----------
+const TIME_OPTIONS = (() => {
+  const out = [['', 'All day']];
+  for (let h = 0; h < 24; h++) {
+    for (const m of [0, 30]) {
+      const v = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+      out.push([v, v]);
+    }
+  }
+  return out;
+})();
+function fillTimeSelect(el) {
+  el.innerHTML = TIME_OPTIONS.map(([v, lbl]) =>
+    `<option value="${v}">${lbl}</option>`).join('');
+}
+
+// ---------- Friendly date formatting ----------
+const _DOW_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const _MON_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fmtFriendly(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return `${_DOW_SHORT[dt.getDay()]}, ${_MON_SHORT[m-1]} ${d}, ${y}`;
+}
+function fmtDateRange(start, end) {
+  return start === end ? fmtFriendly(start) : `${fmtFriendly(start)} → ${fmtFriendly(end)}`;
+}
+function fmtTimeRange(s, e) {
+  if (!s && !e) return '';
+  if (s && e) return `${s.replace(':','')}–${e.replace(':','')}`;
+  return (s || e).replace(':','');
+}
+
+// ---------- Toast ----------
+let _toastTimer = null;
+function toast(msg, ms = 2400) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (_toastTimer) clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+// ---------- User-event normalize (forward-compatible load) ----------
+function normalizeUserEvent(e) {
+  if (!e) return e;
+  if (e.start_time === undefined) e.start_time = '';
+  if (e.end_time === undefined) e.end_time = '';
+  return e;
+}
+
+const TYPE_CLASS = {
+  Holiday: 'ev-holiday',
+  'All Hands': 'ev-all-hands',
+  Meeting: 'ev-meeting',
+  Other: 'ev-other',
+  PME: 'ev-pme',
+  Range: 'ev-range',
+  Training: 'ev-training',
+};
+
+const state = {
+  sections: new Set(),
+  types: new Set(),
+  search: '',
+  userEvents: loadUserEvents(),
+  editingId: null,
+  modalDate: null,
+  modalSection: null,
+};
+
+function loadUserEvents() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return arr.map(normalizeUserEvent);
+  } catch (e) { return []; }
+}
+function saveUserEvents() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.userEvents)); }
+function uid() { return 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+
+function allEvents() {
+  const userTagged = state.userEvents.map(e => ({...e, user: true}));
+  return DATA.events.concat(userTagged);
+}
+
+function passesFilter(ev) {
+  if (state.sections.size && !state.sections.has(ev.section)) return false;
+  if (state.types.size && !state.types.has(ev.type)) return false;
+  if (state.search) {
+    const q = state.search.toLowerCase();
+    if (!ev.label.toLowerCase().includes(q) && !ev.section.toLowerCase().includes(q)) return false;
+  }
+  return true;
+}
+
+function dayIndex(iso) {
+  for (let i = 0; i < DATA.days.length; i++) {
+    if (DATA.days[i].iso === iso) return i;
+  }
+  return -1;
+}
+
+function renderChips() {
+  const sec = document.getElementById('section-chips');
+  sec.innerHTML = '';
+  for (const s of DATA.sections) {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (state.sections.has(s.name) ? ' active' : '');
+    chip.textContent = s.name;
+    chip.onclick = () => {
+      state.sections.has(s.name) ? state.sections.delete(s.name) : state.sections.add(s.name);
+      render();
+    };
+    sec.appendChild(chip);
+  }
+  const typeEl = document.getElementById('type-chips');
+  typeEl.innerHTML = '';
+  const types = [...new Set(allEvents().map(e => e.type))].sort();
+  for (const t of types) {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (state.types.has(t) ? ' active' : '');
+    chip.textContent = t;
+    chip.onclick = () => {
+      state.types.has(t) ? state.types.delete(t) : state.types.add(t);
+      render();
+    };
+    typeEl.appendChild(chip);
+  }
+}
+
+function render() {
+  renderChips();
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  // colgroup
+  const colgroup = document.createElement('colgroup');
+  const sc = document.createElement('col'); sc.className = 'section-col';
+  colgroup.appendChild(sc);
+  for (let i = 0; i < DATA.days.length; i++) {
+    const c = document.createElement('col'); c.className = 'day-col';
+    colgroup.appendChild(c);
+  }
+  grid.appendChild(colgroup);
+
+  // thead — 4 rows: year, month, dow, day-num
+  const thead = document.createElement('thead');
+
+  // Year row (compact)
+  const yearTr = document.createElement('tr');
+  const yearCorner = document.createElement('th');
+  yearCorner.className = 'section-cell year-cell';
+  yearCorner.textContent = '';
+  yearTr.appendChild(yearCorner);
+  let i = 0;
+  while (i < DATA.days.length) {
+    const yr = DATA.days[i].year;
+    let span = 0;
+    while (i + span < DATA.days.length && DATA.days[i + span].year === yr) span++;
+    const th = document.createElement('th');
+    th.className = 'year-cell';
+    th.colSpan = span;
+    th.textContent = 'CY ' + yr;
+    yearTr.appendChild(th);
+    i += span;
+  }
+  thead.appendChild(yearTr);
+
+  // Month row
+  const monthTr = document.createElement('tr');
+  const monthCorner = document.createElement('th');
+  monthCorner.className = 'section-cell month-cell';
+  monthCorner.textContent = 'Section';
+  monthTr.appendChild(monthCorner);
+  i = 0;
+  while (i < DATA.days.length) {
+    const mo = DATA.days[i].month;
+    const yr = DATA.days[i].year;
+    let span = 0;
+    while (i + span < DATA.days.length
+        && DATA.days[i + span].month === mo
+        && DATA.days[i + span].year === yr) span++;
+    const th = document.createElement('th');
+    th.className = 'month-cell';
+    th.colSpan = span;
+    th.textContent = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][mo-1];
+    monthTr.appendChild(th);
+    i += span;
+  }
+  thead.appendChild(monthTr);
+
+  // Day-of-week row
+  const dowTr = document.createElement('tr');
+  const dowCorner = document.createElement('th');
+  dowCorner.className = 'section-cell';
+  dowCorner.textContent = '';
+  dowTr.appendChild(dowCorner);
+  for (const d of DATA.days) {
+    const th = document.createElement('th');
+    th.className = 'dow' + (d.is_weekend ? ' weekend' : '') + (d.iso === TODAY ? ' today' : '');
+    th.textContent = d.dow[0];
+    dowTr.appendChild(th);
+  }
+  thead.appendChild(dowTr);
+
+  // Day-number row
+  const dayTr = document.createElement('tr');
+  const dayCorner = document.createElement('th');
+  dayCorner.className = 'section-cell';
+  dayCorner.textContent = '';
+  dayTr.appendChild(dayCorner);
+  for (const d of DATA.days) {
+    const th = document.createElement('th');
+    th.className = 'day-num' + (d.is_weekend ? ' weekend' : '') + (d.iso === TODAY ? ' today' : '');
+    th.textContent = d.day;
+    dayTr.appendChild(th);
+  }
+  thead.appendChild(dayTr);
+  grid.appendChild(thead);
+
+  // tbody — one row per section. Group divider rows between Unit and Category.
+  const tbody = document.createElement('tbody');
+  let visibleCount = 0;
+  let lastGroup = null;
+
+  for (const sec of DATA.sections) {
+    if (sec.group !== lastGroup && lastGroup !== null) {
+      // Divider
+      const dTr = document.createElement('tr');
+      dTr.className = 'group-divider';
+      const dTh = document.createElement('th');
+      dTh.className = 'section-cell';
+      dTh.colSpan = 1;
+      dTh.textContent = sec.group + 's';
+      dTr.appendChild(dTh);
+      const dTd = document.createElement('td');
+      dTd.colSpan = DATA.days.length;
+      dTd.textContent = '';
+      dTr.appendChild(dTd);
+      tbody.appendChild(dTr);
+    }
+    lastGroup = sec.group;
+
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.className = 'section-cell';
+    th.textContent = sec.name;
+    tr.appendChild(th);
+
+    // Find events for this section that pass filter
+    const secEvents = allEvents().filter(e => e.section === sec.name && passesFilter(e));
+    visibleCount += secEvents.length;
+
+    // Map: covered_col_index -> true; render <td> for each day, but use
+    // colspan for events that span multiple days.
+    const coverage = new Array(DATA.days.length).fill(null);
+    for (const ev of secEvents) {
+      const sIdx = dayIndex(ev.start);
+      const eIdx = dayIndex(ev.end);
+      if (sIdx < 0) continue;
+      const endIdx = eIdx >= 0 ? eIdx : sIdx;
+      coverage[sIdx] = { ev, span: endIdx - sIdx + 1 };
+      for (let k = sIdx + 1; k <= endIdx; k++) coverage[k] = 'covered';
+    }
+
+    for (let idx = 0; idx < DATA.days.length; idx++) {
+      const d = DATA.days[idx];
+      const cov = coverage[idx];
+      if (cov === 'covered') continue;
+      const td = document.createElement('td');
+      if (d.is_weekend) td.classList.add('weekend');
+      if (d.iso === TODAY) td.classList.add('today');
+      td.dataset.date = d.iso;
+      td.dataset.section = sec.name;
+      td.style.cursor = 'pointer';
+      td.onclick = (e) => {
+        if (e.target === td) openAddModal(d.iso, sec.name);
+      };
+      if (cov && cov.ev) {
+        td.colSpan = cov.span;
+        const span = document.createElement('span');
+        const cls = TYPE_CLASS[cov.ev.type] || 'ev-other';
+        span.className = 'event-bar ' + cls + (cov.ev.user ? ' ev-user' : '');
+        const tr = fmtTimeRange(cov.ev.start_time, cov.ev.end_time);
+        span.textContent = (tr ? tr + ' ' : '') + cov.ev.label;
+        const dateLine = fmtDateRange(cov.ev.start, cov.ev.end);
+        const timeLine = tr ? '\n' + tr : '';
+        span.title = `${cov.ev.label}\n${cov.ev.section} · ${dateLine}${timeLine}${cov.ev.user ? '\n(added by you)' : ''}`;
+        span.onclick = (e) => { e.stopPropagation(); openDrawer(cov.ev); };
+        td.appendChild(span);
+      }
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  grid.appendChild(tbody);
+
+  document.getElementById('event-count').textContent =
+    `${visibleCount} visible · ${allEvents().length} total`;
+  document.getElementById('user-count').innerHTML =
+    `Added <strong>${state.userEvents.length}</strong>`;
+}
+
+// ---------- Drawer ----------
+function openDrawer(ev) {
+  document.getElementById('drawer-title').textContent = ev.label;
+  const span = fmtDateRange(ev.start, ev.end);
+  const tr = fmtTimeRange(ev.start_time, ev.end_time);
+  const editBtn = ev.user
+    ? `<button id="drawer-edit" style="margin-top:18px;padding:8px 14px;background:var(--scarlet);color:white;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600;">Edit / Delete</button>`
+    : '';
+  document.getElementById('drawer-body').innerHTML = `
+    <dl>
+      <dt>Date</dt><dd>${span}</dd>
+      ${tr ? `<dt>Time</dt><dd>${tr}</dd>` : '<dt>Time</dt><dd>All day</dd>'}
+      <dt>Section</dt><dd>${escapeHtml(ev.section)}</dd>
+      <dt>Type</dt><dd>${escapeHtml(ev.type)}</dd>
+      ${ev.notes ? `<dt>Notes</dt><dd>${escapeHtml(ev.notes).replace(/\n/g,'<br>')}</dd>` : ''}
+      <dt>Source</dt><dd>${ev.user ? 'Added by you (browser only)' : 'Imported'}</dd>
+    </dl>${editBtn}`;
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('backdrop').classList.add('open');
+  if (ev.user) document.getElementById('drawer-edit').onclick = () => { closeDrawer(); openEditModal(ev); };
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('open');
+}
+
+// ---------- Add/Edit modal ----------
+let _deleteArmed = false;
+let _deleteArmTimer = null;
+function _resetDeleteBtn() {
+  const b = document.getElementById('m-delete');
+  b.textContent = 'Delete';
+  _deleteArmed = false;
+  if (_deleteArmTimer) { clearTimeout(_deleteArmTimer); _deleteArmTimer = null; }
+}
+function openAddModal(iso, section) {
+  state.editingId = null;
+  state.modalDate = iso;
+  state.modalSection = section;
+  document.getElementById('modal-title').textContent = 'Add event';
+  document.getElementById('modal-meta').innerHTML =
+    `<strong>${escapeHtml(section)}</strong> · Date selected: ${fmtFriendly(iso)}`;
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-start').value = iso;
+  document.getElementById('m-end').value = iso;
+  document.getElementById('m-start-time').value = '';
+  document.getElementById('m-end-time').value = '';
+  document.getElementById('m-type').value = 'All Hands';
+  document.getElementById('m-notes').value = '';
+  document.getElementById('m-delete').style.display = 'none';
+  _resetDeleteBtn();
+  document.getElementById('modal-backdrop').classList.add('open');
+  setTimeout(() => document.getElementById('m-name').focus(), 50);
+}
+function openEditModal(ev) {
+  state.editingId = ev.id;
+  state.modalDate = ev.start;
+  state.modalSection = ev.section;
+  document.getElementById('modal-title').textContent = 'Edit event';
+  document.getElementById('modal-meta').innerHTML =
+    `<strong>${escapeHtml(ev.section)}</strong> · ${fmtDateRange(ev.start, ev.end)}`;
+  document.getElementById('m-name').value = ev.label;
+  document.getElementById('m-start').value = ev.start;
+  document.getElementById('m-end').value = ev.end;
+  document.getElementById('m-start-time').value = ev.start_time || '';
+  document.getElementById('m-end-time').value = ev.end_time || '';
+  document.getElementById('m-type').value = ev.type;
+  document.getElementById('m-notes').value = ev.notes || '';
+  document.getElementById('m-delete').style.display = 'inline-block';
+  _resetDeleteBtn();
+  document.getElementById('modal-backdrop').classList.add('open');
+  setTimeout(() => document.getElementById('m-name').focus(), 50);
+}
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+  state.editingId = null;
+  _resetDeleteBtn();
+}
+function saveModal() {
+  const name = document.getElementById('m-name').value.trim();
+  if (!name) {
+    toast('Event name is required');
+    document.getElementById('m-name').focus();
+    return;
+  }
+  let start = document.getElementById('m-start').value || state.modalDate;
+  let end = document.getElementById('m-end').value || start;
+  let start_time = document.getElementById('m-start-time').value;
+  let end_time = document.getElementById('m-end-time').value;
+  if (end < start) { end = start; toast('End date set to match start'); }
+  if (start === end && start_time && end_time && end_time <= start_time) {
+    // bump end_time to start_time + 30 min, capped at 23:30
+    const [h, m] = start_time.split(':').map(Number);
+    let total = h * 60 + m + 30;
+    if (total > 23 * 60 + 30) total = 23 * 60 + 30;
+    end_time = String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+    toast('End time bumped to after start');
+  }
+  const type = document.getElementById('m-type').value;
+  const notes = document.getElementById('m-notes').value.trim();
+  const section = state.modalSection;
+  const fields = { label: name, start, end, start_time, end_time, type, notes };
+  if (state.editingId) {
+    const ev = state.userEvents.find(e => e.id === state.editingId);
+    if (ev) Object.assign(ev, fields);
+    toast('Saved · ' + fmtDateRange(start, end));
+  } else {
+    state.userEvents.push({ id: uid(), section, ...fields });
+    toast('Added · ' + fmtDateRange(start, end));
+  }
+  saveUserEvents(); closeModal(); render();
+}
+function deleteCurrent() {
+  if (!state.editingId) return;
+  const btn = document.getElementById('m-delete');
+  if (!_deleteArmed) {
+    _deleteArmed = true;
+    btn.textContent = 'Tap again to confirm';
+    _deleteArmTimer = setTimeout(_resetDeleteBtn, 3000);
+    return;
+  }
+  state.userEvents = state.userEvents.filter(e => e.id !== state.editingId);
+  saveUserEvents(); closeModal(); render();
+  toast('Event deleted');
+}
+
+// ---------- Export ----------
+function csvEscape(v) {
+  const s = String(v == null ? '' : v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function buildCSV(events) {
+  const headers = ['Start', 'End', 'Start Time', 'End Time', 'Section', 'Type', 'Event', 'Source', 'Notes'];
+  const lines = [headers.map(csvEscape).join(',')];
+  for (const ev of events) {
+    lines.push([
+      ev.start, ev.end, ev.start_time || '', ev.end_time || '',
+      ev.section, ev.type, ev.label,
+      ev.user ? 'User-added' : 'Imported', ev.notes || '',
+    ].map(csvEscape).join(','));
+  }
+  return lines.join('\n');
+}
+function refreshExportText() {
+  const scope = document.querySelector('input[name="exp-scope"]:checked').value;
+  const events = (scope === 'mine' ? state.userEvents.map(e => ({...e, user: true})) : allEvents())
+    .slice().sort((a,b) => a.start.localeCompare(b.start) || a.section.localeCompare(b.section));
+  document.getElementById('export-text').value = buildCSV(events);
+}
+function openExport() {
+  refreshExportText();
+  document.getElementById('export-backdrop').classList.add('open');
+  setTimeout(() => document.getElementById('export-text').select(), 100);
+}
+function closeExport() { document.getElementById('export-backdrop').classList.remove('open'); }
+function flashBtn(id, msg) {
+  const btn = document.getElementById(id);
+  const orig = btn.textContent;
+  btn.textContent = msg;
+  setTimeout(() => { btn.textContent = orig; }, 1500);
+}
+
+// ---------- Width slider ----------
+const WIDTH_KEY = 'teep-yearview-day-w';
+function setDayWidth(px) {
+  document.documentElement.style.setProperty('--day-col-w', px + 'px');
+  document.getElementById('width-val').textContent = px + 'px';
+  document.getElementById('width-slider').value = px;
+  localStorage.setItem(WIDTH_KEY, String(px));
+}
+
+// ---------- Wiring ----------
+document.getElementById('drawer-close').onclick = closeDrawer;
+document.getElementById('backdrop').onclick = closeDrawer;
+document.getElementById('reset').onclick = () => {
+  state.sections.clear(); state.types.clear(); state.search = '';
+  document.getElementById('search').value = ''; render();
+};
+document.getElementById('search').oninput = (e) => { state.search = e.target.value; render(); };
+document.getElementById('print-btn').onclick = () => window.print();
+
+document.getElementById('export-btn').onclick = openExport;
+document.getElementById('export-close').onclick = closeExport;
+document.getElementById('export-close-2').onclick = closeExport;
+document.querySelectorAll('input[name="exp-scope"]').forEach(r => r.onchange = refreshExportText);
+document.getElementById('export-backdrop').onclick = (e) => { if (e.target.id === 'export-backdrop') closeExport(); };
+document.getElementById('export-copy').onclick = async () => {
+  const ta = document.getElementById('export-text');
+  try { await navigator.clipboard.writeText(ta.value); flashBtn('export-copy', 'Copied ✓'); }
+  catch (err) {
+    ta.focus(); ta.select();
+    try { document.execCommand('copy'); flashBtn('export-copy', 'Copied ✓'); }
+    catch (e2) { alert('Copy blocked. Select the text and copy manually.'); }
+  }
+};
+document.getElementById('export-download').onclick = () => {
+  const text = document.getElementById('export-text').value;
+  const blob = new Blob(['﻿' + text], {type: 'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const stamp = new Date().toISOString().slice(0, 10);
+  const a = document.createElement('a');
+  a.href = url; a.download = `teep-yearview-events-${stamp}.csv`; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+};
+document.getElementById('clear-btn').onclick = () => {
+  if (!state.userEvents.length) return;
+  if (!confirm(`Delete all ${state.userEvents.length} added event(s)?`)) return;
+  state.userEvents = []; saveUserEvents(); render();
+};
+
+document.getElementById('modal-close').onclick = closeModal;
+document.getElementById('m-cancel').onclick = closeModal;
+document.getElementById('m-save').onclick = saveModal;
+document.getElementById('m-delete').onclick = deleteCurrent;
+document.getElementById('modal-backdrop').onclick = (e) => { if (e.target.id === 'modal-backdrop') closeModal(); };
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeDrawer(); closeModal(); closeExport(); }
+});
+
+const savedWidth = parseInt(localStorage.getItem(WIDTH_KEY) || '100', 10);
+setDayWidth(savedWidth);
+document.getElementById('width-slider').oninput = (e) => setDayWidth(e.target.value);
+
+fillTimeSelect(document.getElementById('m-start-time'));
+fillTimeSelect(document.getElementById('m-end-time'));
+
+render();
+
+// Scroll to today's column if it's in view
+const todayIdx = DATA.days.findIndex(d => d.iso === TODAY);
+if (todayIdx >= 0) {
+  setTimeout(() => {
+    const wrap = document.querySelector('.scroll-wrap');
+    const colW = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--day-col-w'));
+    const sectionW = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--section-col-w'));
+    wrap.scrollLeft = sectionW + (todayIdx * colW) - (wrap.clientWidth / 2);
+  }, 100);
+}
+</script>
+
+</body>
+</html>

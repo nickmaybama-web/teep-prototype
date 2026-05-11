@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MCLB Barstow TEEP — Choose a View</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root { --scarlet:#C8102E; --scarlet-deep:#8B0000; --gold:#FFD700;
+  --ink:#1a1a1a; --paper:#f5f3ef; --line:#d6d2c7; --soft:#ebe7dd; --muted:#6b6b6b; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Helvetica, Arial, sans-serif; }
+header {
+  background: linear-gradient(180deg, var(--scarlet) 0%, var(--scarlet-deep) 100%);
+  color: white; padding: 28px; border-bottom: 4px solid var(--gold);
+  text-align: center;
+}
+header h1 { margin: 0; font-size: 22px; letter-spacing: 0.1em;
+  font-weight: 800; text-transform: uppercase; }
+header p { margin: 6px 0 0; font-size: 13px; opacity: 0.85; }
+main { max-width: 980px; margin: 40px auto; padding: 0 24px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--scarlet-deep); margin: 0 0 16px; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 720px) { .cards { grid-template-columns: 1fr; } }
+.card {
+  background: white; border: 1px solid var(--line); border-radius: 8px;
+  padding: 24px; text-decoration: none; color: var(--ink);
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.1); }
+.card h3 { margin: 0; font-size: 16px; color: var(--scarlet-deep); }
+.card .desc { font-size: 13px; line-height: 1.5; color: var(--ink); }
+.card .meta { font-size: 11px; color: var(--muted);
+  border-top: 1px solid var(--line); padding-top: 10px;
+  text-transform: uppercase; letter-spacing: 0.06em; }
+.card .preview {
+  background: var(--soft); border: 1px solid var(--line); border-radius: 4px;
+  padding: 8px; font-family: monospace; font-size: 9px; line-height: 1.3;
+  white-space: pre; overflow: hidden; color: var(--muted);
+}
+.card .badge {
+  display: inline-block; background: var(--scarlet); color: white;
+  font-size: 10px; padding: 2px 8px; border-radius: 10px;
+  letter-spacing: 0.06em; margin-left: 6px;
+}
+footer { text-align: center; padding: 30px; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>MCLB Barstow TEEP</h1>
+  <p>Training, Exercise &amp; Employment Plan — local web viewer</p>
+</header>
+
+<main>
+  <h2>Pick a presentation format</h2>
+  <div class="cards">
+
+    <a class="card" href="teep.html">
+      <h3>Option A · Monthly Stacked View</h3>
+      <div class="preview">┌──────────┐
+│ MAY 2026 │
+├──────────┤
+│ section grid
+│ section grid
+└──────────┘
+┌──────────┐
+│ JUN 2026 │
+├──────────┤
+│ section grid
+└──────────┘</div>
+      <div class="desc">
+        Each month is its own self-contained block stacked vertically. Sections down the left, days across the top. Best for scrolling through one month at a time, printing month-by-month, or wall-tiling.
+      </div>
+      <div class="meta">Source: Option3v3 SectionBanded.xlsx · 44 months FY26–FY30</div>
+    </a>
+
+    <a class="card" href="teep-yearview.html">
+      <h3>Option B · Year-at-a-Glance <span class="badge">May 26 – Apr 29</span></h3>
+      <div class="preview">     |OCT  |NOV  |DEC  |JAN  |
+     |12345|12345|12345|12345|
+CLB-5|  ███         ████
+S-3  |   ████ ██ █     ██
+S-4  |        ██████
+PME  |     ████      ███</div>
+      <div class="desc">
+        Single horizontal Gantt-style chart. Sections down the left, every day of the year across the top, multi-day events render as colored bars. Best for spotting overlaps, briefings, and wall posters.
+      </div>
+      <div class="meta">Generated: 36 months from May 2026 · empty event grid (add in-page)</div>
+    </a>
+
+  </div>
+
+  <p style="text-align:center;font-size:13px;margin-top:32px;color:var(--muted);">
+    Tested this and have feedback? →
+    <a href="mailto:nickmaybama@gmail.com?subject=TEEP%20feedback" style="color:var(--scarlet-deep);font-weight:600;">email Nick</a>
+    <br>
+    <span style="font-size:11px;">Events you add only save on your own device — nobody else can see them.</span>
+  </p>
+</main>
+
+<footer>
+  Prototype · feedback welcome
+</footer>
+
+</body>
+</html>
